@@ -67,7 +67,7 @@ jobs:
       - name: Build all platform executables
         run: |
           for platform in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
-            ./scripts/build-durable-tui-release.sh --platform "$platform"
+            ./scripts/build-dip-release.sh --platform "$platform"
           done
 
       - name: Smoke-test the linux executable

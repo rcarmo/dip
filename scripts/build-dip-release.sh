@@ -5,7 +5,7 @@
 #   /workspace/tmp/dip/ (or the portable WORKSPACE_TMP_BASE fallback).
 #
 # Usage:
-#   ./scripts/build-durable-tui-release.sh [--out <dir>] [--platform <name>]
+#   ./scripts/build-dip-release.sh [--out <dir>] [--platform <name>]
 #
 # Options:
 #   --out <dir>        Output directory under the project tmp tree (default: release/)

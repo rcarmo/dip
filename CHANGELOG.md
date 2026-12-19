@@ -1,6 +1,8 @@
 # Changelog
 
-All notable changes to the `pi-durable-tui` early-access builds.
+All notable changes to `dip`, the standalone Bun AOT build of the durable Pi TUI.
+
+Earlier entries retain their historical `pi-durable-tui` package and command names. Current builds are named `dip` and are attached to [rcarmo/dip releases](https://github.com/rcarmo/dip/releases).
 
 This is a fork layer on top of [`earendil-works/pi`](https://github.com/earendil-works/pi).
 Upstream releases are tracked in that repository's changelog, which ships inside

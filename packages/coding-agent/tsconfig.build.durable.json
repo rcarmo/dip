@@ -1,7 +1,7 @@
 {
 	"//": "Fork layer. Extends the upstream build config and only narrows the exclude:",
 	"//2": "the experimental durable-tui tree compiles into dist/experimental, so",
-	"//3": "scripts/build-binaries.sh can produce a pi-durable-tui executable.",
+	"//3": "scripts/build-dip-release.sh can produce a dip executable.",
 	"//4": "Nothing upstream is modified — the shared config lives in tsconfig.build.json.",
 	"extends": "./tsconfig.build.json",
 	"compilerOptions": {
