@@ -7,7 +7,7 @@
 // Here: a single flat plugin, a single plugin in `src/`, a suite of two plugins sharing one `package.json` and a
 // `shared/` file, a workspace of two packages, and a folder that holds no plugin (reported).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/102-plugin-layout.ts
+//   bun --conditions=source test/examples/102-plugin-layout.ts
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";

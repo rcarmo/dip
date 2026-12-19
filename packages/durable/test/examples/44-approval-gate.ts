@@ -2,7 +2,7 @@
 // arguments it saw, with a deadline fixed at its first pass. A second gate (quiet hours) is asked again on every wake,
 // since the whole `call` phase runs again. Denial and expiry end the call as blocks.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/44-approval-gate.ts
+//   bun --conditions=source test/examples/44-approval-gate.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { ToolResultMessage } from "@earendil-works/pi-ai";
 import { createModels } from "@earendil-works/pi-ai/models";

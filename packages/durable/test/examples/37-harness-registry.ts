@@ -4,7 +4,7 @@
 // (`self.follow`). When that Harness's Session closes, the follower fails and follows the next Harness, woken by its
 // contribution (`self.retryOn`).
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/37-harness-registry.ts
+//   bun --conditions=source test/examples/37-harness-registry.ts
 
 import {
 	arr,

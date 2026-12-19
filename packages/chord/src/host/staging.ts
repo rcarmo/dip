@@ -92,7 +92,7 @@ const NAME_SEGMENT = /^[A-Za-z0-9._-]+$/;
 /**
  * Whether `name` is a valid plugin name: a plugin folder's path inside its root (`notes`, `acme-suite/polls`), its
  * segments `/`-separated, each of letters, digits, `.`, `_` and `-` but `.` and `..`, the first one perhaps a scope
- * (`@acme/polls`, as npm installs it) (the plugins component checks it too).
+ * (`@acme/polls`, as bun installs it) (the plugins component checks it too).
  */
 export function isPluginName(name: string): boolean {
 	return name.split("/").every((segment, index) => {

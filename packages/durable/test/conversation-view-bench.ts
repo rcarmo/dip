@@ -1,7 +1,7 @@
 /**
  * Conversation view benchmark: a long conversation (thousands of entries) and the watches of its view.
  *
- *   node --conditions=source --experimental-strip-types --expose-gc test/conversation-view-bench.ts
+ *   bun --conditions=source --expose-gc test/conversation-view-bench.ts
  *
  * Scenarios, each in its own child process so heap numbers are its own, on SQLite so history stays out of the heap
  * (`SqliteStorage`; with `PI_DURABLE_BENCH_STORAGE=store`, Durable's storage on Chord's store, `StoreStorage`):

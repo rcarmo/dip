@@ -5,7 +5,7 @@
 // plugin both load (v2 is a thin layer over v3); refused at build, each with its error: a v1 plugin (no longer
 // provided), a facet mixing v2 and v3, a direct import of Chord, a server facet importing the web's module.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/49-plugin-api/main.ts
+//   bun --conditions=source test/examples/49-plugin-api/main.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT } from "../../../src/context/index.ts";
 import { createHost, defineFacet } from "../../../src/host/index.ts";

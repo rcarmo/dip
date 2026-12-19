@@ -6,8 +6,8 @@
 // which an app answers as "restart needed" (the app kit's `applyChanges` does). A restart builds the new base, and
 // pages start over on it. Meanwhile the scripts object every page holds shows where the surface stands: `building`
 // until its first set, then `built` with the set.
-// Run from packages/chord (the base builds in a child process that loads Chord's built files: `npm run build` first):
-//   node --conditions=source --experimental-strip-types test/examples/86-restart-needed.ts
+// Run from packages/chord (the base builds in a child process that loads Chord's built files: `bun run build` first):
+//   bun --conditions=source test/examples/86-restart-needed.ts
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";

@@ -4,7 +4,7 @@
 // rows with no message. Without a follow set, a watch waits for the notebook's first answer before it follows: a second
 // round trip. `followMembers` adds a name to a held reference later.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/100-follow-leases.ts
+//   bun --conditions=source test/examples/100-follow-leases.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { hostKind, int, listOf, local, method, obj, queries, remote, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet, followMembers } from "../../src/host/index.ts";

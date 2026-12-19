@@ -7,7 +7,7 @@
 // part could inflate to 64 MiB there). A part past a limit fails only its own hold or call (`too_large/part`); the
 // link stays. Limits and the threshold count UTF-8 bytes.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/17-limits-and-compression.ts
+//   bun --conditions=source test/examples/17-limits-and-compression.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, hostKind, local, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { isChordError } from "../../src/data/index.ts";

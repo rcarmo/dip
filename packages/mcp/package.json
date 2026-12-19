@@ -35,10 +35,8 @@
 		"THIRD_PARTY_NOTICES"
 	],
 	"scripts": {
-		"clean": "node ../../scripts/package-files.mjs clean dist",
-		"build": "tsc -p tsconfig.build.json",
-		"test": "vitest --run",
-		"prepublishOnly": "npm run clean && npm run build"
+		"test": "bun test",
+		"typecheck": "bun check --project tsconfig.build.json --all"
 	},
 	"keywords": [
 		"mcp",
@@ -53,7 +51,7 @@
 		"directory": "packages/mcp"
 	},
 	"engines": {
-		"node": ">=22.19.0"
+		"bun": ">=1.5.0 <2"
 	},
 	"dependencies": {
 		"@earendil-works/pi-schema": "1.10.0",

@@ -1,5 +1,5 @@
 // Types for the report plugin's imports that its directory does not hold: the app's host packages (an app ships their
-// types with its plugin template) and its dependencies before `npm install` (their own types once installed).
+// types with its plugin template) and its dependencies before `bun install` (their own types once installed).
 
 declare module "@example/app" {
 	const app: { readonly name: string; readonly version: number };

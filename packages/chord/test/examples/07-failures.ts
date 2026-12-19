@@ -1,6 +1,6 @@
 // Failures: how an activation fails (transient or broken), how Chord retries it, and what getters see.
 // Run from packages/chord (takes about 3 s: the retries wait 1 s, then 2 s):
-//   node --conditions=source --experimental-strip-types test/examples/07-failures.ts
+//   bun --conditions=source test/examples/07-failures.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { int, local, str } from "../../src/contracts/index.ts";
 import { broken, isChordError } from "../../src/data/index.ts";

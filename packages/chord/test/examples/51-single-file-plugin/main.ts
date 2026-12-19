@@ -6,7 +6,7 @@
 // and is refused; then `hello` becomes a directory with a helper file: the watcher marks the root, a build and a
 // reload change the plugin `hello` in place.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/51-single-file-plugin/main.ts
+//   bun --conditions=source test/examples/51-single-file-plugin/main.ts
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

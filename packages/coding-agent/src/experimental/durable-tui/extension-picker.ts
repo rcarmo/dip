@@ -8,7 +8,7 @@
 // discovery untouched (the same resource loading as --with-extensions). When a
 // package is disabled, the enabled set rides on additionalExtensionPaths:
 // local directories by path and installed npm packages by their managed
-// `<agentDir>/npm/node_modules/<name>` directory, so the resource loader sees
+// `<agentDir>/bun/node_modules/<name>` directory, so the resource loader sees
 // the same directory as the settings package and registers its resources once.
 // Only uninstalled npm specs keep their `npm:` source (temporary install).
 //
@@ -242,7 +242,7 @@ function npmPackageName(spec: string): string | undefined {
 
 /**
  * Resolves an installed user-scope npm package directory from its `npm:` source.
- * Mirrors package-manager's managed layout `<agentDir>/npm/node_modules/<name>`.
+ * Mirrors package-manager's managed layout `<agentDir>/bun/node_modules/<name>`.
  * Returns undefined when the package is not installed there.
  */
 export async function resolveInstalledNpmPackageDir(
@@ -253,7 +253,7 @@ export async function resolveInstalledNpmPackageDir(
 	if (!source.startsWith("npm:")) return undefined;
 	const name = npmPackageName(source.slice("npm:".length));
 	if (name === undefined) return undefined;
-	const nodeModulesDir = resolve(agentDir, "npm", "node_modules");
+	const nodeModulesDir = resolve(agentDir, "bun", "node_modules");
 	const dir = resolve(nodeModulesDir, ...name.split("/"));
 	if (!dir.startsWith(`${nodeModulesDir}${sep}`)) return undefined;
 	const info = await fs.stat(dir).catch(() => undefined);

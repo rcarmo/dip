@@ -6,7 +6,7 @@
 // state, so when the call settles in the client the index already has the new title: the optimistic title is replaced
 // by the real one and the old one never shows again.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/63-optimistic-answers.ts
+//   bun --conditions=source test/examples/63-optimistic-answers.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { hostKind, local, map, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

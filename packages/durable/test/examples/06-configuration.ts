@@ -1,6 +1,6 @@
 // Per-conversation agent choices and Harness-wide settings.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/06-configuration.ts
+//   bun --conditions=source test/examples/06-configuration.ts
 
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";

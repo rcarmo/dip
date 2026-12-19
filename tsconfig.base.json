@@ -1,7 +1,8 @@
 {
 	"compilerOptions": {
 		"target": "ES2024",
-		"module": "Node16",
+		"module": "Preserve",
+		"moduleResolution": "Bundler",
 		"lib": ["ES2024"],
 		"strict": true,
 		"erasableSyntaxOnly": true,
@@ -9,15 +10,9 @@
 		"esModuleInterop": true,
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
-		"declaration": true,
-		"declarationMap": true,
-		"sourceMap": true,
-		"inlineSources": true,
-		"inlineSourceMap": false,
-		"moduleResolution": "Node16",
+		"noEmit": true,
 		"resolveJsonModule": true,
 		"allowImportingTsExtensions": true,
-		"rewriteRelativeImportExtensions": true,
-		"types": ["node"]
+		"types": ["bun"]
 	}
 }

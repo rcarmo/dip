@@ -1,7 +1,7 @@
 // `linger` and `ref.retry()`: an object that stays warm after its last reference, failed references with `retryAt`,
 // a Retry button that skips the backoff, and a broken object renewed by a retry.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/11-linger-and-retry.ts
+//   bun --conditions=source test/examples/11-linger-and-retry.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { int, local, method, obj, str } from "../../src/contracts/index.ts";
 import { broken } from "../../src/data/index.ts";

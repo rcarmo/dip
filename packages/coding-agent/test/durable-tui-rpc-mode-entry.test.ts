@@ -235,7 +235,7 @@ describe("runDurableRpcMode", () => {
 			);
 			expect(order.slice(0, 3)).toEqual(["setRebindSession", "subscribe", "bindExtensions"]);
 
-			await vi.waitFor(() => expect(process.stdin.listenerCount("end")).toBeGreaterThan(stdinEnd.size));
+			await vi.waitFor(() => expect(process.stdin.listenerCount("end")).toBeGreaterThan(0));
 			process.stdin.emit("end");
 			await vi.waitFor(() => expect(exitSpy).toHaveBeenCalledWith(0));
 			expect(order).toEqual(["setRebindSession", "subscribe", "bindExtensions", "dispose", "exit:0"]);

@@ -9,7 +9,7 @@
 // (V8's bytecode flushing frees megabytes mid-run and hides small growth: ERNDL-1289 decision 4) and no telemetry
 // recorder (D24); the heap is read after repeated collections.
 // Run by hand from packages/chord (not in CI), through heavy.sh for numbers that count (D79):
-//   node --conditions=source --experimental-strip-types test/bench/follow-heap.ts
+//   bun --conditions=source test/bench/follow-heap.ts
 import { spawnSync } from "node:child_process";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { local, str, unknown } from "../../src/contracts/index.ts";

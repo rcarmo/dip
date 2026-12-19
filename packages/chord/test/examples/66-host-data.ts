@@ -5,7 +5,7 @@
 // worker's own store, `importHostData` brings them back (here as a copy under another address) and `deleteHostData`
 // removes them. The app kit's `exportData`, `importData` and `deleteData` do these steps for every worker address.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/66-host-data.ts
+//   bun --conditions=source test/examples/66-host-data.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, hostKind, local, method, obj, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

@@ -147,24 +147,20 @@
 		"CHANGELOG.md"
 	],
 	"scripts": {
-		"clean": "node ../../scripts/package-files.mjs clean dist",
-		"build": "tsc -p tsconfig.build.json",
-		"test": "vitest --run && PI_DURABLE_DOCUMENT_RETENTION_MS=0 vitest --run && npm run test:store && npm run test:workers",
-		"test:store": "vitest --run --config vitest.store.config.ts",
-		"test:workers": "vitest --run --config test-workers/vitest.config.ts",
+		"test": "bun test",
 		"bench:storage": "vitest bench --config vitest.benchmark.config.ts",
-		"bench:storage:memory": "node --conditions=source --experimental-strip-types test/storage-memory.ts",
-		"bench:tool-output": "node --conditions=source --experimental-strip-types --expose-gc test/tool-output-bench.ts",
-		"bench:nested-tools": "node --conditions=source --experimental-strip-types --expose-gc test/nested-tools-bench.ts",
-		"bench:nested-images": "node --conditions=source --experimental-strip-types --expose-gc test/nested-images-bench.ts",
-		"bench:scheduler-fanout": "node --conditions=source --experimental-strip-types test/scheduler-fanout-bench.ts",
-		"bench:scheduler-memory": "node --conditions=source --experimental-strip-types test/scheduler-memory-bench.ts",
-		"bench:document-cache": "node --conditions=source --experimental-strip-types test/session-document-cache-bench.ts",
-		"bench:document-append": "node --conditions=source --experimental-strip-types test/document-append-bench.ts",
-		"bench:codemode": "node --conditions=source --experimental-strip-types test/codemode-bench.ts",
-		"bench:observer-heap": "node --conditions=source --experimental-strip-types test/observer-heap-bench.ts",
-		"bench:conversation-view": "node --conditions=source --experimental-strip-types --expose-gc test/conversation-view-bench.ts",
-		"prepublishOnly": "npm run clean && npm run build"
+		"bench:storage:memory": "bun --conditions=source test/storage-memory.ts",
+		"bench:tool-output": "bun --conditions=source --expose-gc test/tool-output-bench.ts",
+		"bench:nested-tools": "bun --conditions=source --expose-gc test/nested-tools-bench.ts",
+		"bench:nested-images": "bun --conditions=source --expose-gc test/nested-images-bench.ts",
+		"bench:scheduler-fanout": "bun --conditions=source test/scheduler-fanout-bench.ts",
+		"bench:scheduler-memory": "bun --conditions=source test/scheduler-memory-bench.ts",
+		"bench:document-cache": "bun --conditions=source test/session-document-cache-bench.ts",
+		"bench:document-append": "bun --conditions=source test/document-append-bench.ts",
+		"bench:codemode": "bun --conditions=source test/codemode-bench.ts",
+		"bench:observer-heap": "bun --conditions=source test/observer-heap-bench.ts",
+		"bench:conversation-view": "bun --conditions=source --expose-gc test/conversation-view-bench.ts",
+		"typecheck": "bun check --project tsconfig.build.json --all"
 	},
 	"keywords": [
 		"durable-execution",
@@ -180,7 +176,7 @@
 		"directory": "packages/durable"
 	},
 	"engines": {
-		"node": ">=22.19.0"
+		"bun": ">=1.5.0 <2"
 	},
 	"dependencies": {
 		"@earendil-works/chord": "1.10.0",

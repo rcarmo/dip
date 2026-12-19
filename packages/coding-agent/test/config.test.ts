@@ -163,14 +163,14 @@ describe("findNodePackageDir", () => {
 });
 
 describe("detectInstallMethod", () => {
-	test("detects pnpm from Windows .pnpm install paths", () => {
+	test("detects pnpm from Windows .pbun install paths", () => {
 		setExecPath(
 			"C:\\Users\\Admin\\Documents\\pnpm-repository\\global\\5\\.pnpm\\@earendil-works+pi-coding-agent@0.67.68\\node_modules\\@earendil-works\\pi-coding-agent\\dist\\cli.js",
 		);
 
 		expect(detectInstallMethod()).toBe("pnpm");
 		expect(getUpdateInstruction("@earendil-works/pi-coding-agent")).toBe(
-			"Run: pnpm install -g --ignore-scripts --config.minimumReleaseAge=0 @earendil-works/pi-coding-agent",
+			"Run: pbun install -g --ignore-scripts --config.minimumReleaseAge=0 @earendil-works/pi-coding-agent",
 		);
 	});
 
@@ -211,7 +211,7 @@ describe("detectInstallMethod", () => {
 		);
 	});
 
-	test("self-updates npm installs from custom prefixes", () => {
+	test("self-updates bun installs from custom prefixes", () => {
 		const { prefix } = createNpmPrefixInstall();
 
 		const command = getSelfUpdateCommand("@earendil-works/pi-coding-agent");
@@ -332,7 +332,7 @@ describe("detectInstallMethod", () => {
 
 		expect(detectInstallMethod()).toBe("npm");
 		expect(getUpdateInstruction("@earendil-works/pi-coding-agent")).toBe(
-			"Run: npm install -g --ignore-scripts --min-release-age=0 @earendil-works/pi-coding-agent",
+			"Run: bun install -g --ignore-scripts --min-release-age=0 @earendil-works/pi-coding-agent",
 		);
 	});
 
@@ -359,7 +359,7 @@ describe("detectInstallMethod", () => {
 			command: "pnpm",
 			args: ["install", "-g", "--ignore-scripts", "--config.minimumReleaseAge=0", "@new-scope/pi"],
 			display:
-				"pnpm remove -g @mariozechner/pi-coding-agent && pnpm install -g --ignore-scripts --config.minimumReleaseAge=0 @new-scope/pi",
+				"pnpm remove -g @mariozechner/pi-coding-agent && pbun install -g --ignore-scripts --config.minimumReleaseAge=0 @new-scope/pi",
 			steps: [
 				{
 					command: "pnpm",
@@ -369,7 +369,7 @@ describe("detectInstallMethod", () => {
 				{
 					command: "pnpm",
 					args: ["install", "-g", "--ignore-scripts", "--config.minimumReleaseAge=0", "@new-scope/pi"],
-					display: "pnpm install -g --ignore-scripts --config.minimumReleaseAge=0 @new-scope/pi",
+					display: "pbun install -g --ignore-scripts --config.minimumReleaseAge=0 @new-scope/pi",
 				},
 			],
 		});
@@ -414,7 +414,7 @@ describe("detectInstallMethod", () => {
 		expect(command).toEqual({
 			command: "pnpm",
 			args: ["install", "-g", "--ignore-scripts", "--config.minimumReleaseAge=0", packageName],
-			display: `pnpm install -g --ignore-scripts --config.minimumReleaseAge=0 ${packageName}`,
+			display: `pbun install -g --ignore-scripts --config.minimumReleaseAge=0 ${packageName}`,
 		});
 	});
 
@@ -469,7 +469,7 @@ describe("detectInstallMethod", () => {
 		});
 	});
 
-	test("does not self-update when npm install path is not writable", () => {
+	test("does not self-update when bun install path is not writable", () => {
 		const { packageDir } = createNpmPrefixInstall();
 		chmodSync(packageDir, 0o500);
 
@@ -481,7 +481,7 @@ describe("detectInstallMethod", () => {
 });
 
 describe("detectInstallChange", () => {
-	// Regression test for #10439: a deleted pnpm install must not fall back to a package.json further up.
+	// Regression test for #10439: a deleted pbun install must not fall back to a package.json further up.
 	test("reports a removed install instead of reading a package.json further up", () => {
 		tempDir = mkdtempSync(join(tmpdir(), "pi-install-change-"));
 		const installDir = join(tempDir, "global", "hash");

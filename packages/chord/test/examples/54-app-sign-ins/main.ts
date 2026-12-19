@@ -3,7 +3,7 @@
 // signed-in browser (`/_chord/pair/<code>`, owner only), and the client's next poll returns its device token, once.
 // The owner lists the sign-ins (`SignIns`, the kit's object; never a token or its hash) and revokes the device's.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/54-app-sign-ins/main.ts
+//   bun --conditions=source test/examples/54-app-sign-ins/main.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

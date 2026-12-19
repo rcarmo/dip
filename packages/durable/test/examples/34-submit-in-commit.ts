@@ -2,7 +2,7 @@
 // run of its own. `submit(tx, draft)` admits it inside the host's own commit, together with the host's check and its own
 // state; `whenIdle: "reject"` refuses it when no run is working.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/34-submit-in-commit.ts
+//   bun --conditions=source test/examples/34-submit-in-commit.ts
 
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";

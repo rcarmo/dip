@@ -5,7 +5,7 @@
 // bursts) and heap allocated per step with the provider's in-memory telemetry adapter (encodes per emit: its
 // `chord.events.encodes`) and with the NOOP adapter (none), and the bytes of one event message.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/events.ts
+//   bun --conditions=source --expose-gc test/bench/events.ts
 import { performance } from "node:perf_hooks";
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";

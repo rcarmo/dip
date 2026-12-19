@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -10,7 +10,7 @@ import { ModelsJsonSchemas } from "../src/core/model-config.ts";
 
 const packageDirectory = fileURLToPath(new URL("..", import.meta.url));
 const generatedComment =
-	"This file is generated from TypeScript source. Do not edit it manually; run npm run generate:references.";
+	"This file is generated from TypeScript source. Do not edit it manually; run bun run generate:references.";
 
 /** The subset of JSON Schema that reference pages render. */
 interface ReferenceSchema {

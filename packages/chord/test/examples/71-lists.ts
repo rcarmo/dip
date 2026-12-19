@@ -6,7 +6,7 @@
 // of the rows the commit changed (D61), whatever the number of rows loaded; a list that shows everything takes every
 // row that arrives; a reload of the list's plugin opens the list through the end it had.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/71-lists.ts
+//   bun --conditions=source test/examples/71-lists.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { int, listOf, local, method, obj, queries, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

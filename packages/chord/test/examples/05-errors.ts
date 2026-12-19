@@ -1,6 +1,6 @@
 // Errors: what Chord refuses and how a caller tells the cases apart (`ChordError` with `code` and `reason`).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/05-errors.ts
+//   bun --conditions=source test/examples/05-errors.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { int, local, method, obj, str } from "../../src/contracts/index.ts";
 import { isChordError } from "../../src/data/index.ts";

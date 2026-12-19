@@ -1,7 +1,7 @@
 // Writes the stored data of the schema switch's proof (`stored/`): a SQLite store and its export archive, made by the
 // code before the switch (TypeBox helpers). Kept as it was written; rerun only to make a new fixture on purpose.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/schema/write-stored.ts
+//   bun --conditions=source test/schema/write-stored.ts
 
 import { createWriteStream } from "node:fs";
 import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";

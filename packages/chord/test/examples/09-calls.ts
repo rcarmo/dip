@@ -1,7 +1,7 @@
 // Calls over a link: results, bytes as raw segments, ChordErrors and plugin errors, the caller's principal and
 // incarnation in `ctx`, cancellation, and release rejecting the calls made through a reference.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/09-calls.ts
+//   bun --conditions=source test/examples/09-calls.ts
 import { BACKGROUND_CONTEXT, withCancel } from "../../src/context/index.ts";
 import { bytes, hostKind, int, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { isChordError, PluginError } from "../../src/data/index.ts";

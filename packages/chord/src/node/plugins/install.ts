@@ -1,5 +1,5 @@
 // Installing (slice 7c §5, decision "Slice 7c's points" (3); slice 12 §5, decision "A plugin is a folder of a
-// repository"): a plugin's npm dependencies as coding-agent installs a package's (`npm install` at its package's
+// repository"): a plugin's npm dependencies as coding-agent installs a package's (`bun install` at its package's
 // install top, once for every plugin sharing it, without dev dependencies, host peers or lifecycle scripts; the
 // command overridable), and new repositories of plugins from git (a shallow clone of a ref) or npm (a packed tarball
 // extracted), each staged in a hidden directory of the root, checked as discovery sees it (its problems, overlaps and
@@ -38,7 +38,7 @@ export type PluginSource =
 const INSTALL_ARGS = ["install", "--omit=dev", "--legacy-peer-deps", "--ignore-scripts", "--no-audit", "--no-fund"];
 
 /**
- * Installs the dependencies of `plugin`'s package (`npm install --omit=dev --legacy-peer-deps --ignore-scripts
+ * Installs the dependencies of `plugin`'s package (`bun install --omit=dev --legacy-peer-deps --ignore-scripts
  * --no-audit --no-fund` at its install top: the package's directory, or the workspace top listing it; git dependencies
  * with a ref are npm's), which every plugin sharing that top gets. Rejects with the command's output when it fails,
  * and when `context` aborts (the command is killed). A plugin without a `package.json` (a single-file plugin too) has

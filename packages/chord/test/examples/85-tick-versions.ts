@@ -5,7 +5,7 @@
 // version's names: a renamed tick reads back under its old name, a split tick only when every target is granted, and
 // the members by name under the current grant.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/85-tick-versions.ts
+//   bun --conditions=source test/examples/85-tick-versions.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import {
 	arr,

@@ -5,7 +5,7 @@
 // made in one place (here `newWorkspace`, `newNote`, `now`), with its one cast; everything read back comes typed.
 // It prints the fingerprints of the branded and plain declarations (equal), then a note written and read back.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/101-branded-ids.ts
+//   bun --conditions=source test/examples/101-branded-ids.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { type Brand, int, local, method, obj, queries, type Static, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

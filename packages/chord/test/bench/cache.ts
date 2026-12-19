@@ -34,7 +34,7 @@
 // Medians (min and max) of 50 rounds after 5 warm ones (`costs`: the workspaces shared out, after 2 warm ones each);
 // six GCs 20 ms apart before each heap reading. Run through heavy.sh bench (the daily run on main), by hand from
 // packages/chord:
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/cache.ts [rows] [batch] [extra]
+//   bun --conditions=source --expose-gc test/bench/cache.ts [rows] [batch] [extra]
 // `extra` is a comma list of the sections to run besides the first three: entries, whole, records, parts, costs,
 // archive (default: all). The first line names the commit measured and whether `src` is unchanged from it.
 import { execSync } from "node:child_process";

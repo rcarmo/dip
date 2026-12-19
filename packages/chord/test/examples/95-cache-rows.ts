@@ -2,7 +2,7 @@
 // order, with no index kept for it. Here an owner's directory lists every person and group a picker offers; after a
 // commit, the next call finds the new row.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/95-cache-rows.ts
+//   bun --conditions=source test/examples/95-cache-rows.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, local, method, obj, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

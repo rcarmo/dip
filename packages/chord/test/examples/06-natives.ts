@@ -1,6 +1,6 @@
 // Natives: values an object opens during activation and closes when it ends (a file watcher, a connection, a timer).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/06-natives.ts
+//   bun --conditions=source test/examples/06-natives.ts
 import { setTimeout as sleep } from "node:timers/promises";
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { int, local, method, str } from "../../src/contracts/index.ts";

@@ -29,29 +29,15 @@ makes it obvious what is experimental.
 
 ## Install
 
-Requirements: **Node ≥ 24** on **macOS or Linux** (arm64 or x64).
+发布物是单个 **Bun 1.5 AOT** 可执行文件，支持 macOS 与 Linux 的 arm64/x64。运行时不需要 Node、Bun 或 `node_modules`。主题、文档、worker、QuickJS WASM、Photon WASM、原生辅助模块和 fork extension 都嵌入文件。
 
-> Node is required because the durable conversation store is backed by Node's
-> built-in `node:sqlite`. [Bun does not implement that module](https://bun.sh/docs/runtime/sqlite),
-> which is also why this project ships a bundle rather than a single-file binary.
-
-用 npm 安装：
-
-```bash
-npm i -g @aiwayds/pi-durable-tui   # 命令名：pi-durable-tui
-pi-durable-tui --version           # 查看版本（等同 -v）
-```
-
-也可以从 [Releases](https://github.com/fan56/pi-durable-tui/releases) 下载对应平台的归档：
+从 [Releases](https://github.com/fan56/pi-durable-tui/releases) 下载对应平台归档后直接运行：
 
 ```bash
 tar -xzf pi-durable-tui-<version>-<platform>.tar.gz
-cd pi-durable-tui
-npm install --omit=dev
-./pi-durable-tui
+chmod +x pi-durable-tui-<version>-<platform>
+./pi-durable-tui-<version>-<platform> --version
 ```
-
-两种方式等价：解包、安装固定版本的运行时依赖、运行。
 
 ## Use
 
@@ -82,7 +68,7 @@ Flags 与 `pi` 基本一致，`--mode rpc` 在 durable 会话上运行上游 RPC
 
 `/extensions` 是禁用勾选清单：被勾掉（`[ ]`）的包下次启动不再加载，重新开启的包立即追加并在本次会话生效（已安装的 `npm:` 包同样解析到已安装目录）；清单覆盖 settings 里的本地目录包与 `npm:` 包。旧版 v1 清单（`selected` 允许清单）首次迁移时原文件备份为 `.v1.bak`，按全量加载处理，并在 stderr 打一行提示，需要重新用 `/extensions` 禁用。禁用某个包不会屏蔽它提供的主题。
 
-**更新检查**：启动时对比 npm 上 `@aiwayds/pi-durable-tui` 的最新版本，24 小时最多检查一次（缓存于 `~/.pi/agent/durable-tui-update-check.json`）；有新版时提示 `npm i -g @aiwayds/pi-durable-tui`。包未发布、离线（`PI_OFFLINE`）或网络失败时静默。上游 pi 的更新提示（`Run pi update`）已禁用，避免把用户装回上游 pi。
+**更新检查**：启动时读取 GitHub Releases 的最新版本，24 小时最多检查一次（缓存于 `~/.pi/agent/durable-tui-update-check.json`）；有新版时直接提示下载地址。无 release、离线（`PI_OFFLINE`）或网络失败时静默。上游 pi 的更新提示（`Run pi update`）已禁用，避免把用户装回上游 pi。
 
 ### 打印与 RPC 模式
 
@@ -108,14 +94,14 @@ Flags 与 `pi` 基本一致，`--mode rpc` 在 durable 会话上运行上游 RPC
 
 ### In the TUI
 
-| Command | What it does |
-| --- | --- |
+| Command       | What it does                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `/extensions` | 勾选要禁用的全局 settings 扩展包（支持本地目录与 npm 包）。重新开启的包立即生效；禁用的包下次启动生效；选择持久化。 |
-| `/sessions` | Switch to another durable session for this cwd, newest first. |
-| `/new` | Start a fresh durable session. |
-| `/model` | Switch model (takes effect on the next request). |
-| `/compact` | Manually compact the conversation. |
-| `/activity` | 活动面板开关与高度（`/activity [1|3|5|7|off]`）；思考属主：`/activity think auto|activity|off`，默认 `auto`，检测到 `pi-think-panel` 时自动让出思考显示，由 think-panel 独占。 |
+| `/sessions`   | Switch to another durable session for this cwd, newest first.                                                       |
+| `/new`        | Start a fresh durable session.                                                                                      |
+| `/model`      | Switch model (takes effect on the next request).                                                                    |
+| `/compact`    | Manually compact the conversation.                                                                                  |
+| `/activity`   | 活动面板开关与高度（`/activity [1                                                                                   | 3   | 5   | 7   | off]`）；思考属主：`/activity think auto | activity | off`，默认 `auto`，检测到 `pi-think-panel` 时自动让出思考显示，由 think-panel 独占。 |
 
 ### Credentials and state
 
@@ -185,10 +171,9 @@ Verified against a real model:
 
 This repository is a fork of [`earendil-works/pi`](https://github.com/earendil-works/pi).
 Upstream's README is preserved verbatim at
-[`README-UPSTREAM.md`](README-UPSTREAM.md); upstream packages and the release
-process are unchanged. This fork's own line is distributed as the npm package
-[`@aiwayds/pi-durable-tui`](https://www.npmjs.com/package/@aiwayds/pi-durable-tui)
-and as GitHub Releases carrying the self-contained archive described above.
+[`README-UPSTREAM.md`](README-UPSTREAM.md). This fork keeps the upstream package
+line for development, but distributes `pi-durable-tui` as a Bun 1.5 AOT single-file
+executable through GitHub Releases.
 
 More detail:
 
@@ -199,25 +184,26 @@ More detail:
 
 ## Building from source
 
+Requirements: **Bun 1.5.0** and the system dependencies used by the workspace.
+
 ```bash
-npm ci --ignore-scripts
-./scripts/build-durable-tui-release.sh          # → release/pi-durable-tui-<version>-<platform>.tar.gz 与 release/aiwayds-pi-durable-tui-<version>.tgz
+bun install --frozen-lockfile --ignore-scripts
+make binary
 ```
 
-脚本默认执行完整构建门禁：`npm run build`（workspace 包）→
-`npx tsc -p packages/coding-agent/tsconfig.build.durable.json`（编译
-`src/experimental`；`npm run build` 不含它）→
-`node scripts/build-coding-agent-bundle.mjs`。打包前会断言
-`packages/coding-agent/dist/bundle/durable-tui.js` 与入口启动时加载的四个 sibling
-扩展（`activity-panel.js`、`extensions-manager.js`、`session-guard.js`、
-`sessions-extension.js`）都已生成，缺一即报错退出。`--skip-build` 复用已有的
-workspace 构建产物，仍重编 durable-tui 并重建 bundle。
+默认产物放在 `/workspace/tmp/pi-durable-tui/release/`；在其他环境由
+`WORKSPACE_TMP_BASE`、CI 的 `RUNNER_TEMP`/`TMPDIR` 或系统临时目录决定。所有
+生成模型数据、预 bundle、AOT 中间文件和最终二进制都留在这个临时目录，不写仓库
+`dist/` 或 `release/`。
 
-For development against the source tree (no bundle, no packaging):
+构建脚本先在临时 source stage 生成模型数据，再用 Bun 1.5 的普通 bundle 处理
+monorepo source condition，最后以 `--compile --aot`、`--aot-allow-code-from-disk`
+和 `--asset` 编译单文件。AOT 产物仍可按既有语义从磁盘加载用户 extension。
+
+Development execution uses Bun directly:
 
 ```bash
-node --import packages/coding-agent/src/experimental/source-resolver.ts \
-  packages/coding-agent/src/experimental/durable-tui/main.ts
+bun --conditions=source packages/coding-agent/src/bun/durable-tui.ts
 ```
 
 ## License

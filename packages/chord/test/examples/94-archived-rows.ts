@@ -3,7 +3,7 @@
 // by (the `where`'s columns, then the key). Archiving a project is one bulk `updateWhere`: its rows leave the cache,
 // and the change feed tells each as a deletion; unarchiving is the same update back to 0, and they come back.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/94-archived-rows.ts
+//   bun --conditions=source test/examples/94-archived-rows.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { byEq, int, local, method, obj, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

@@ -5,7 +5,7 @@
 // each record): the indexes mirror table indexes, so they file what SQL finds. Reads, indexes and the change feed are
 // typed by `map`'s result.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/91-cache-records.ts
+//   bun --conditions=source test/examples/91-cache-records.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { byEq, byPrefix, int, local, method, obj, opt, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet, type StoreSelf } from "../../src/host/index.ts";

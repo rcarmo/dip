@@ -6,7 +6,7 @@
 // while a call runs on its old code, a search index with a native restarts after its running call drained, and a
 // removed plugin's object ends while its holder waits for it to come back.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/33-reload.ts
+//   bun --conditions=source test/examples/33-reload.ts
 import { BACKGROUND_CONTEXT, type Context } from "../../src/context/index.ts";
 import { arr, int, local, method, obj, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

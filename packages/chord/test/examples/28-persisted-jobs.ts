@@ -2,7 +2,7 @@
 // A run survives a crash (counted: five in a row end it `restart_limit`), a clean close (written back `stopped`, resumed
 // without counting) and its object's retry; `abort` is stored and joins `run`; a state change may be `deferred`.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/28-persisted-jobs.ts
+//   bun --conditions=source test/examples/28-persisted-jobs.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

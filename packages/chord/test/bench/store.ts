@@ -6,7 +6,7 @@
 // against step time, query pages, a read naming 10,000 keys, one key's 10,000 rows in pages and a window run within
 // it, a 10k-row `updateWhere`'s step, long text per row, and migration chunks (the first and the late ones).
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/store.ts
+//   bun --conditions=source --expose-gc test/bench/store.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

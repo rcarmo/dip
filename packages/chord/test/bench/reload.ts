@@ -4,7 +4,7 @@
 // the plugin is live again, and the heap retained after 20 reloads against after the first (old attempts, their
 // readiness and facets collected). Medians over the reloads after a warm-up.
 // Run by hand from packages/chord (not in CI), pinned for comparisons:
-//   taskset -c 6 node --conditions=source --experimental-strip-types --expose-gc test/bench/reload.ts
+//   taskset -c 6 bun --conditions=source --expose-gc test/bench/reload.ts
 import { performance } from "node:perf_hooks";
 import { type Context, BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { int, local, method, obj } from "../../src/contracts/index.ts";

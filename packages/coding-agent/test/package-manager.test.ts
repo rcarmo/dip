@@ -817,7 +817,7 @@ Content`,
 	});
 
 	describe("npmCommand", () => {
-		it("should use npmCommand argv for npm installs", async () => {
+		it("should use npmCommand argv for bun installs", async () => {
 			settingsManager = SettingsManager.inMemory({
 				npmCommand: ["mise", "exec", "node@20", "--", "npm"],
 			});
@@ -1476,11 +1476,11 @@ Content`,
 			const events: ProgressEvent[] = [];
 			packageManager.setProgressCallback((event) => events.push(event));
 			vi.spyOn(packageManager as unknown as PackageManagerInternals, "runCommand").mockRejectedValue(
-				new Error("simulated npm install failure"),
+				new Error("simulated bun install failure"),
 			);
 
 			await expect(packageManager.install("npm:nonexistent-package@1.0.0")).rejects.toThrow(
-				"simulated npm install failure",
+				"simulated bun install failure",
 			);
 
 			expect(events.some((e) => e.type === "start" && e.action === "install")).toBe(true);
@@ -2641,7 +2641,7 @@ export default function(api) { api.registerTool({ name: "test", description: "te
 			settingsManager.setProjectPackages(["npm:broken-package"]);
 			const installParsedSource = vi
 				.spyOn(packageManager as any, "installParsedSource")
-				.mockRejectedValue(new Error("npm install broken-package failed with code 1"));
+				.mockRejectedValue(new Error("bun install broken-package failed with code 1"));
 
 			const result = await packageManager.resolve();
 
@@ -2650,7 +2650,7 @@ export default function(api) { api.registerTool({ name: "test", description: "te
 				{
 					source: "npm:broken-package",
 					scope: "project",
-					message: "npm install broken-package failed with code 1",
+					message: "bun install broken-package failed with code 1",
 				},
 			]);
 			expect(result.extensions).toEqual([]);
@@ -2766,7 +2766,7 @@ export default function(api) { api.registerTool({ name: "test", description: "te
 			expect(runCommandSpy).not.toHaveBeenCalled();
 		});
 
-		it("should migrate legacy user npm installs into the managed npm root during update", async () => {
+		it("should migrate legacy user bun installs into the managed npm root during update", async () => {
 			const legacyRoot = join(tempDir, "legacy-global", "node_modules");
 			const legacyPath = join(legacyRoot, "legacy-pkg");
 			const managedPath = join(agentDir, "npm", "node_modules", "legacy-pkg");

@@ -4,7 +4,7 @@
 // public answers them 401: deny by default, slice 13), a foreign `Origin` is refused, but a link to a page still opens
 // it signed in, and a cross-site webhook runs anonymous.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/48-http-baseline/main.ts
+//   bun --conditions=source test/examples/48-http-baseline/main.ts
 import { request } from "node:http";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";

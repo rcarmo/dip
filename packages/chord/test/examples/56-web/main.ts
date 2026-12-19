@@ -4,7 +4,7 @@
 // edit applies in place: the page holds `WebScripts`, fetches the one changed script and reloads its host, keeping
 // what is on screen. A browser is not needed here: a headless page in Node runs the same client code.
 // Run from packages/chord (add `--serve` to keep the server running and open the owner link in a browser):
-//   node --conditions=source --experimental-strip-types test/examples/56-web/main.ts
+//   bun --conditions=source test/examples/56-web/main.ts
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";

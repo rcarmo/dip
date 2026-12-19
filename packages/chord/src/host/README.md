@@ -702,7 +702,7 @@ routine on the session location (slice 5) switches the resource it manages (the 
 generation, so late events from the old location are dropped.
 
 Runnable examples, one topic each, in `test/examples/` (run from `packages/chord` with
-`node --conditions=source --experimental-strip-types test/examples/<file>`): `01-objects.ts` (contracts, facets,
+`bun --conditions=source test/examples/<file>`): `01-objects.ts` (contracts, facets,
 references, calls, lifetimes), `02-documents.ts` (singleton and keyed documents, transactions, shorthands),
 `03-derives.ts` (derives, `mapShared`, derives over other objects), `04-watches.ts` (frames, folding for a busy
 listener, retire, cancellation, release), `05-errors.ts` (invalid arguments and params, unknown members, contract mismatch, released references,

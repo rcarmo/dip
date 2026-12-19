@@ -5,7 +5,7 @@
 // system, processes, network or terminal, its link and its actions relayed and confirmed by the launcher.
 // Run from packages/chord (with Node 26.5.1 or later the launcher runs here on a scripted terminal; `--serve` keeps the
 // board running for `terminal.ts`):
-//   node --conditions=source --experimental-strip-types test/examples/57-tui/main.ts
+//   bun --conditions=source test/examples/57-tui/main.ts
 import { rm } from "node:fs/promises";
 import { PassThrough } from "node:stream";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";

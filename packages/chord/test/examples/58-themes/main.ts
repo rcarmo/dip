@@ -3,7 +3,7 @@
 // (`ThemeChoice`, kept per principal on the server); a page writes the active one as CSS variables on `:root`, a
 // terminal looks colours up by role. Editing the theme plugin restyles both live: no reload.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/58-themes/main.ts
+//   bun --conditions=source test/examples/58-themes/main.ts
 import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";

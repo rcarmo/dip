@@ -3,7 +3,7 @@
 // its failure's `details.message`, goes with a call the denial refused, and is part of the decision: another message
 // is a new failure, nothing rebuilt.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/78-denial-messages.ts
+//   bun --conditions=source test/examples/78-denial-messages.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { hostKind, map, method, obj, remote, str } from "../../src/contracts/index.ts";
 import type { ChordError, MessageData } from "../../src/data/index.ts";

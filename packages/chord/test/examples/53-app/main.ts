@@ -4,7 +4,7 @@
 // store and files, and the owner's sign-in: a one-time owner link for the browser, an owner token file for command-line
 // clients on the same machine.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/53-app/main.ts
+//   bun --conditions=source test/examples/53-app/main.ts
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

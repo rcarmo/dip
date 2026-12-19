@@ -3,7 +3,7 @@
 // that a reload replaces. Each new runtime is attached again: its holders see one replacement and no failure; a
 // runtime that cannot be observed fails the member alone (`follow_failed`), and the next one heals it.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/79-follow-over.ts
+//   bun --conditions=source test/examples/79-follow-over.ts
 import { BACKGROUND_CONTEXT, type Context } from "../../src/context/index.ts";
 import { int, local, obj, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet, type FollowObserver, type HostError } from "../../src/host/index.ts";

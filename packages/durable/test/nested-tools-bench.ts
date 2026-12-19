@@ -7,7 +7,7 @@
  * before a second progress commit. A 50 ms gap streams for 400 ms, as a short `bash` command does, and commits progress
  * every 100 ms.
  *
- *   node --conditions=source --experimental-strip-types --expose-gc test/nested-tools-bench.ts [streaming|nesting]
+ *   bun --conditions=source --expose-gc test/nested-tools-bench.ts [streaming|nesting]
  */
 
 import { mkdtemp, readdir, rm, stat } from "node:fs/promises";

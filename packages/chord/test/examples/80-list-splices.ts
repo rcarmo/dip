@@ -5,7 +5,7 @@
 // change of that row alone. The one walk left is a flat copy of the row array per commit, about 3 to 4.5 µs per 1,000
 // rows (`benchmarks.md`, "Lists through one end").
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/80-list-splices.ts
+//   bun --conditions=source test/examples/80-list-splices.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { int, listOf, local, method, obj, queries, str } from "../../src/contracts/index.ts";
 import type { Op } from "../../src/delta/index.ts";

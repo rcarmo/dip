@@ -3,7 +3,7 @@
 // evaluation of a facet (`vm.Script`), and the heap after 100 reloads of one plugin on a host (old facets collected,
 // V8's compilation cache off). Medians over runs.
 // Run by hand from packages/chord (not in CI), pinned for comparisons:
-//   taskset -c 6 node --conditions=source --experimental-strip-types --expose-gc test/bench/plugins.ts
+//   taskset -c 6 bun --conditions=source --expose-gc test/bench/plugins.ts
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

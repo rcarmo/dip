@@ -4,7 +4,7 @@
 // every message function inside the language (so `formatTime` formats for the reader), a broken translation reported
 // and skipped. Times use one formatter per language and options object: declare the options once.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/88-any-namespace-messages.ts
+//   bun --conditions=source test/examples/88-any-namespace-messages.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import {
 	createHost,

@@ -5,7 +5,7 @@
 // same column), and reads a page over a list of keys as arms (the cursor's key past it, then the listed keys after
 // it). Nothing changes for the code: these are the same `tx.page` and `tx.rows` calls.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/98-pages-within-a-key.ts
+//   bun --conditions=source test/examples/98-pages-within-a-key.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, int, local, method, obj, opt, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

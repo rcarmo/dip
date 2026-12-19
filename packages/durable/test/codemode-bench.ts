@@ -3,7 +3,7 @@
  * once, in two ways: a code mode script (`tools.echo()`, journaled and replayable) and a plain tool calling
  * `api.executeTool()` the same way (nested calls, no journal). Reports wall time and commits per call on SQLite.
  *
- *   node --conditions=source --experimental-strip-types test/codemode-bench.ts [N,...]
+ *   bun --conditions=source test/codemode-bench.ts [N,...]
  */
 
 import { mkdtemp, rm } from "node:fs/promises";

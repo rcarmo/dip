@@ -5,7 +5,7 @@
 // ref.rows, { first })` keeps the rows from the start through one end, takes each change as the splices that reach
 // its window, reads `more` from the rows in memory at its call, and knows exactly whether rows follow. No SQL anywhere.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/87-ordered-lists.ts
+//   bun --conditions=source test/examples/87-ordered-lists.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { bool, listOf, local, method, obj, ordered, type Static, str } from "../../src/contracts/index.ts";
 import {

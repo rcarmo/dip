@@ -1,7 +1,7 @@
 // A tool that polls a slow job without holding a process: it parks on time between polls, with a backoff, keeping its
 // poll count in the park's checkpoint. A host that wakes the process itself sees only the next deadline.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/41-tool-polls.ts
+//   bun --conditions=source test/examples/41-tool-polls.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { ToolResultMessage } from "@earendil-works/pi-ai";
 import { createModels } from "@earendil-works/pi-ai/models";

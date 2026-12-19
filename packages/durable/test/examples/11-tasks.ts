@@ -1,6 +1,6 @@
 // Run a durable task.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/11-tasks.ts
+//   bun --conditions=source test/examples/11-tasks.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";
 import { createRegistry, defineExtension, defineTask, Harness, MemoryStorage } from "../../src/index.ts";

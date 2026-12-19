@@ -10,7 +10,7 @@
  * Allocation is estimated with the V8 sampling heap profiler including objects collected by
  * minor/major GC, i.e. it measures churn. Retained heap is heapUsed after a forced GC.
  *
- * Run from packages/tui: node --expose-gc test/main-screen-render-bench.ts [transcriptLines]
+ * Run from packages/tui: bun --expose-gc test/main-screen-render-bench.ts [transcriptLines]
  */
 
 import { Session } from "node:inspector/promises";

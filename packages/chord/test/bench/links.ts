@@ -4,7 +4,7 @@
 // parked while the link is down). Payloads are modelled on p2: a notes list, a 500 KB conversation document, a reply
 // streamed token by token, calls with and without bytes.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/links.ts
+//   bun --conditions=source --expose-gc test/bench/links.ts
 import { GCProfiler } from "node:v8";
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";
 import { BACKGROUND_CONTEXT, type Context, withTelemetry } from "../../src/context/index.ts";

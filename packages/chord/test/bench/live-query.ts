@@ -4,7 +4,7 @@
 // (the window shifts by one) in one transaction; the value is watched, as a client's hold watches it, except in the
 // unwatched case. Median and p95 per commit over several bursts, on a SQLite `:memory:` store.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/live-query.ts
+//   bun --conditions=source --expose-gc test/bench/live-query.ts
 import { performance } from "node:perf_hooks";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, int, local, method, num, obj, str } from "../../src/contracts/index.ts";

@@ -1,27 +1,14 @@
-# Release: build the pi-durable-tui archives and attach them to a GitHub
-# Release when a v* tag is pushed. When the repository has an NPM_TOKEN
-# secret, a tag push also publishes @aiwayds/pi-durable-tui to npm; without
-# the secret the npm publish job is skipped.
-#
-# Lessons carried over from the dsh release incidents (same policy as the
-# @aiwayds/pi-* extension repos):
-#   - gates run before any artifact is produced
-#   - the version comes from VERSION (the fork's own line), and the tag must
-#     agree with it; a mismatch fails the build instead of shipping a
-#     mislabelled archive
-#   - the release and npm-publish jobs never rebuild: they consume the
-#     artifacts the build job produced, so the thing that passed the Gate and
-#     was smoke-tested is the thing that ships
-#   - re-running is safe: an existing release is backfilled, not overwritten
+# Release: build Bun 1.5 AOT executables for each supported platform and attach
+# them to a GitHub Release when a matching v* tag is pushed.
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release (e.g. v0.6.0)'
+        description: "Tag to release (e.g. v0.6.0)"
         required: true
         type: string
 
@@ -34,24 +21,19 @@ concurrency:
 
 jobs:
   build:
-    name: Build archives
+    name: Build AOT executables
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
       version: ${{ steps.version.outputs.version }}
-      npm_token_available: ${{ steps.npm_token.outputs.available }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.tag || github.ref_name }}
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          # Match upstream ci.yml (Node 22). On Node 24 node:sqlite's setAuthorizer exists, so
-          # durable's D83 compile-count tests run, and bundled SQLite 3.54 re-prepares `LIMIT +?`
-          # scans (seen in CI as 4/5 unexpected compiles). Upstream skips those tests on Node 22.
-          node-version: 22
-          cache: npm
+          bun-version: 1.5.0
 
       - name: Install system dependencies
         run: |
@@ -60,7 +42,7 @@ jobs:
           sudo ln -s "$(which fdfind)" /usr/local/bin/fd
 
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Resolve and check the version
         id: version
@@ -75,128 +57,46 @@ jobs:
             echo "::error::tag $TAG does not match VERSION ($file_version). Bump VERSION, or tag v${file_version}."
             exit 1
           fi
-          echo "releasing pi-durable-tui ${file_version}"
-
-      - name: Check npm publish token
-        id: npm_token
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Gate
-        run: |
-          npm run build
-          npx tsc -p packages/coding-agent/tsconfig.build.durable.json
-          node scripts/build-coding-agent-bundle.mjs
-          # Run from the package directory so vitest loads the package config.
-          (cd packages/coding-agent && npm test -- test/durable-tui-*.test.ts)
+        run: make check BUN="$(command -v bun)"
 
-      - name: Build the release archives
+      - name: Test fork layer
+        run: make test BUN="$(command -v bun)"
+
+      - name: Build all platform executables
         run: |
           for platform in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
-            ./scripts/build-durable-tui-release.sh --skip-build --platform "$platform"
+            ./scripts/build-durable-tui-release.sh --platform "$platform"
           done
 
-      - name: Smoke-test the linux archive
-        # The archive is only useful if it runs after a fresh unpack + install.
+      - name: Smoke-test the linux executable
         run: |
           set -euo pipefail
-          stage="$(mktemp -d)"
-          tar -xzf release/pi-durable-tui-*-linux-x64.tar.gz -C "$stage"
-          cd "$stage/pi-durable-tui"
-          npm install --omit=dev --no-audit --no-fund
-          ./pi-durable-tui --help
-          ./pi-durable-tui --list
-
-      - name: Check the npm package manifest
-        # Catches manifest/files mistakes before a tag push can publish. Runs
-        # without any npm token.
-        run: |
-          set -euo pipefail
-          stage="$(mktemp -d)"
-          tar -xzf release/pi-durable-tui-*-linux-x64.tar.gz -C "$stage"
-          cd "$stage/pi-durable-tui"
-          npm pack --dry-run --json > /tmp/npm-pack-dry-run.json
-          # The checkout ships native prebuilds (tracked in git); the tarball
-          # must carry them at the loader's relative path. Count from the
-          # checkout so a tree without prebuilds does not fail this gate.
-          PREBUILD_COUNT="$(find "$GITHUB_WORKSPACE/packages/tui/native" -path '*/prebuilds/*' -name '*.node' 2>/dev/null | wc -l | tr -d ' ')"
-          PREBUILD_COUNT="$PREBUILD_COUNT" node - <<'NODE'
-          const fs = require("node:fs");
-          const [pack] = JSON.parse(fs.readFileSync("/tmp/npm-pack-dry-run.json", "utf8"));
-          const files = pack.files.map((file) => file.path);
-          const required = ["pi-durable-tui", "bundle/durable-tui.js", "dist/modes/interactive/theme", "docs", "examples"];
-          const missing = required.filter((prefix) => !files.some((file) => file === prefix || file.startsWith(`${prefix}/`)));
-          if (missing.length > 0) throw new Error(`npm package is missing: ${missing.join(", ")}`);
-          if (files.includes("package-lock.json")) throw new Error("npm package must not include package-lock.json");
-          if (!files.includes("package.json") || !files.includes("README.md") || !files.includes("LICENSE")) {
-            throw new Error("npm package is missing package.json, README.md, or LICENSE");
-          }
-          const prebuilds = files.filter((file) => file.endsWith(".node"));
-          if (Number(process.env.PREBUILD_COUNT || "0") > 0 && prebuilds.length === 0) {
-            throw new Error("npm package is missing native prebuilds (expected *.node under bundle/native/)");
-          }
-          const misplaced = prebuilds.filter((file) => !file.startsWith("bundle/native/"));
-          if (misplaced.length > 0) throw new Error(`native prebuilds are outside bundle/native/: ${misplaced.join(", ")}`);
-          console.log(`npm package: ${files.length} files (${prebuilds.length} native prebuilds), ${pack.size} bytes`);
-          NODE
+          stage="$RUNNER_TEMP/pi-durable-tui/smoke"
+          mkdir -p "$stage/home" "$stage/work" "$stage/bin"
+          archive=("$RUNNER_TEMP/pi-durable-tui/release"/pi-durable-tui-*-linux-x64.tar.gz)
+          tar -xzf "${archive[0]}" -C "$stage/bin"
+          binary=("$stage/bin"/pi-durable-tui-*)
+          cd "$stage/work"
+          HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --help
+          HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --list
 
       - name: Checksums
         run: |
           set -euo pipefail
-          cd release
-          shasum -a 256 ./*.tar.gz ./*.tgz > SHA256SUMS
+          cd "$RUNNER_TEMP/pi-durable-tui/release"
+          sha256sum ./*.tar.gz > SHA256SUMS
           cat SHA256SUMS
 
       - uses: actions/upload-artifact@v4
         with:
           name: release-assets
           path: |
-            release/*.tar.gz
-            release/*.tgz
-            release/SHA256SUMS
+            ${{ runner.temp }}/pi-durable-tui/release/*.tar.gz
+            ${{ runner.temp }}/pi-durable-tui/release/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
-
-  npm-publish:
-    name: Publish to npm
-    needs: build
-    # Tag pushes only (workflow_dispatch must not publish), and only when the
-    # repository actually has an NPM_TOKEN secret. Secrets are not available in
-    # job-level conditions, so build exposes a boolean from a step env.
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.npm_token_available == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/setup-node@v4
-        with:
-          # Same Node version as the build/Gate job and upstream ci.yml.
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-assets
-          path: release-assets
-
-      - name: Publish the npm tarball
-        # Publish the tarball the build job produced (and gated); never rebuild.
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          tarballs=(release-assets/*.tgz)
-          if [ "${#tarballs[@]}" -ne 1 ]; then
-            echo "::error::expected exactly one npm tarball in release-assets, found ${#tarballs[@]}"
-            exit 1
-          fi
-          npm publish --access public --registry=https://registry.npmjs.org "${tarballs[0]}"
 
   release:
     name: Publish GitHub Release
@@ -214,8 +114,6 @@ jobs:
           path: release-assets
 
       - name: Create or backfill the release
-        # The build job already ran the gates; there is nothing left to verify,
-        # so re-running after a partial failure simply re-attaches the assets.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.build.outputs.version }}
@@ -223,12 +121,8 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "release $TAG exists — uploading any missing assets"
             gh release upload "$TAG" release-assets/* --clobber
           else
-            # Notes live in a file, not an inline multi-line string: a literal
-            # block inside a YAML run step silently breaks the block scalar and
-            # GitHub then refuses to register the workflow's triggers at all.
             gh release create "$TAG" release-assets/* \
               --title "pi-durable-tui $VERSION (experimental)" \
               --notes-file .github/release-notes.md \

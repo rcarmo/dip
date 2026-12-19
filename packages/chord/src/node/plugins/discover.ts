@@ -31,7 +31,7 @@ export function installedRoot(root: PluginRoot): boolean {
 }
 
 /**
- * The `package.json` a plugin's dependencies come from: its real directory, the install top (where `npm install` runs:
+ * The `package.json` a plugin's dependencies come from: its real directory, the install top (where `bun install` runs:
  * the workspace top inside the repository that lists it, else its own directory), its `dependencies` and
  * `chord.external` packages, and the hash of what an install reads: its bytes as discovery parsed them, with its
  * install top's when that is another `package.json` (a workspace's `overrides`); what the watcher compares a later

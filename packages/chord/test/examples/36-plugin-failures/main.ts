@@ -6,7 +6,7 @@
 // needs the provider's new version) and still working; the next good edit applies both. Last, a restart whose new code
 // needs an object that takes a while to open: the old code keeps serving until it is open.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/36-plugin-failures/main.ts
+//   bun --conditions=source test/examples/36-plugin-failures/main.ts
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

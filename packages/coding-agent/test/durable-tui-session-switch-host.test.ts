@@ -646,7 +646,7 @@ describe("durable-tui session switch host", () => {
 			expect(consoleError).toHaveBeenCalledWith("durable-tui: fatal guidance 2");
 			expect(process.exitCode).toBe(1);
 		} finally {
-			process.exitCode = previousExitCode;
+			process.exitCode = previousExitCode ?? 0;
 			consoleError.mockRestore();
 			await new Promise((resolve) => setTimeout(resolve, 0));
 		}

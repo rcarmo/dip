@@ -6,7 +6,7 @@
 // at case 1's world (after collections; the rows are in SQLite, not on the heap). Runs on the store's reads directly (open queries, a transaction's refresh), on SQLite
 // `:memory:`.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/commit-index.ts
+//   bun --conditions=source --expose-gc test/bench/commit-index.ts
 import { performance } from "node:perf_hooks";
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";
 import { BACKGROUND_CONTEXT, type Context, withTelemetry } from "../../src/context/index.ts";

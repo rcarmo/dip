@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
  * Live probe for OpenAI Codex Responses websocket-cached mode.
  *

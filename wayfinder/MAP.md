@@ -26,6 +26,7 @@ title: pi-durable-coding-agent
 - [P1 tui-architecture](tickets/006-p1-tui-architecture.md): **定案路线 B**——stable interactive-mode 骨架 + durable 后端。spike `spike/p1-route-b` 实测：interactive-mode 零改动跑通核心环（渲染/流式/工具/中止），胶水 ~590 行 ≈ 路线 A 先例 11%。用户委托决策未人工试用；未覆盖项（多轮 compaction/steer//model/kill 续跑/subagent）转 v0.1 验收。生产化注意：私有接缝（_handleAgentEvent/_emit）需公共契约。原型保留在 spike 分支出处可查。
 - [T1 streaming-feel-check](tickets/008-t1-streaming-feel-check.md): 用户免验关闭；渲染正确性由 spike 覆盖，主观跟手度后置到 v0.1 日常使用，钝则调 settings.progress 逃生口。
 - [G2 host-surface-api](tickets/009-g2-host-surface-api.md): **用户委托代决（否决窗开放）**——槽位化 UI 面（不自由绘制）、命令/键位合一注册、lifecycle{signal,onDispose}+只读快照、问答走服务面；最小完备标准 = pi-powerline-footer 可移植；宿主面实现清单 = spike 实测 6 项缺口（transcript 重建/compaction 结果/会话身份/queue-by-text/4 类事件/工具装载可见性）；私有接缝公共化或提供 headless session 契约。
+- [Bun-only AOT single binary](tickets/021-bun-aot-single-binary.md): 工具链固定 Bun 1.5；源码、校验、测试与 release 全用 Bun，移除 Node/npm/Husky/上游 app/workflow；发布物由 `--compile --aot`、`--aot-allow-code-from-disk` 与 `--asset` 生成单文件，全部生成物只写项目 tmp。`@earendil-works` workspace 依赖已核对 registry 最新版本。
 
 ## Not yet specified
 

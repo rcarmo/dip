@@ -8,7 +8,7 @@
 - **本地 fork**：`~/github/pi-durable-coding-agent`（earendil-works/pi 本地 clone）
   - `main` 只跟上游；工作分支 `feat/durable-coding-agent`（本次结束时 HEAD `1a850edd0`，树干净）
   - remotes：`pi-src`（本地路径）、`upstream`（github.com/earendil-works/pi）；**不 push 远端**
-- 上游只读 checkout `~/github/pi-src` 勿动；fork 依赖已 `npm install --ignore-scripts`
+- 上游只读 checkout `~/github/pi-src` 勿动；fork 依赖已 `bun install --ignore-scripts`
 - 原型凭证：分支 `spike/p1-route-b`（保留，勿删；worktree 已清）
 
 ## 决策地图（9 票全关；权威 = 仓内 `wayfinder/MAP.md` + `wayfinder/tickets/`）
@@ -33,7 +33,7 @@
 
 ## 约束与规矩
 
-- 仓根 `AGENTS.md`：上半 = 上游规则（commit 格式 `{feat,fix,docs}(...):`、禁 `git add -A`、不跑根 `npm run check` 会改文件、测试用 `./test.sh` 或包内 vitest）；**末节 = fork 层**（文档中文/代码注释与 commit 英文、`research/*` throwaway、上游文件实质改动须 ticket 登记）
+- 仓根 `AGENTS.md`：上半 = 上游规则（commit 格式 `{feat,fix,docs}(...):`、禁 `git add -A`、不跑根 `bun run check` 会改文件、测试用 `./test.sh` 或包内 vitest）；**末节 = fork 层**（文档中文/代码注释与 commit 英文、`research/*` throwaway、上游文件实质改动须 ticket 登记）
 - wayfinder：一会话一票（research 除外）；HITL 票须用户参与；grill 一次一题（用户指定）
 - 会话数据隔离：原型用 `~/.pi/agent/experimental/durable-p1-sessions/`（可删）；`~/.pi/agent` 正式 pi 配置共享、只读对待
 - R4 撞车红线：不包 pi-durable 公共 API 做 compat 层（每版必碎）
@@ -43,7 +43,7 @@
 ```bash
 # 跑 P1 原型（spike 分支）
 cd ~/github/pi-durable-coding-agent && git worktree add .wt/p1 spike/p1-route-b
-cd .wt/p1 && (cd packages/ai && npm run hydrate-model-data)   # 一次性
+cd .wt/p1 && (cd packages/ai && bun run hydrate-model-data)   # 一次性
 node --import ./packages/coding-agent/src/experimental/source-resolver.ts \
   packages/coding-agent/src/experimental/durable-p1/main.ts
 

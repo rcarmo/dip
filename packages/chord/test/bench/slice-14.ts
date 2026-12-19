@@ -5,7 +5,7 @@
 // session costs every open read: the runs and keyed probes it causes (exact, from the counters) and the time of its
 // commit step. It exits 1 when a number of §9 is missed.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types test/bench/slice-14.ts
+//   bun --conditions=source test/bench/slice-14.ts
 import { performance } from "node:perf_hooks";
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";
 import { BACKGROUND_CONTEXT, type Context, withTelemetry } from "../../src/context/index.ts";

@@ -8,7 +8,7 @@
 // whose `@bob/words` dependency is pinned to the first commit of a local git repository (`words/` committed twice; no
 // network), and reach (a relative path out of its root: refused).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/50-plugin-imports/main.ts
+//   bun --conditions=source test/examples/50-plugin-imports/main.ts
 import { execFileSync } from "node:child_process";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";

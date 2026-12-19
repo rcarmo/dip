@@ -1,6 +1,6 @@
 // Documents and transactions: an object's in-memory JSON state, written atomically.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/02-documents.ts
+//   bun --conditions=source test/examples/02-documents.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, int, local, method, obj, opt, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

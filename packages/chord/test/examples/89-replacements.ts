@@ -3,7 +3,7 @@
 // each machine's `exec` runs that machine's own `run` and reads its own state; it is the provider's own code (no
 // second argument check), and it runs on the provider's host for a v1 tab over a link.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/89-replacements.ts
+//   bun --conditions=source test/examples/89-replacements.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { evolve, hostKind, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet, type FacetHost } from "../../src/host/index.ts";

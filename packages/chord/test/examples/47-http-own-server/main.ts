@@ -4,7 +4,7 @@
 // loopback requests count as local only with it), passes it to `http.fetch`, and every upgrade to `http.upgrade`.
 // With Hono the same is one line: `app.all("/*", (c) => http.fetch(c.req.raw, connection))`.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/47-http-own-server/main.ts
+//   bun --conditions=source test/examples/47-http-own-server/main.ts
 import { createServer, request } from "node:http";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";

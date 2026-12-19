@@ -7,7 +7,7 @@
 // script runs unchanged against a checkout of an earlier commit (a git worktree) for a baseline, where every reference
 // is its own hold.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/shared-holds.ts
+//   bun --conditions=source --expose-gc test/bench/shared-holds.ts
 
 import { performance } from "node:perf_hooks";
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";

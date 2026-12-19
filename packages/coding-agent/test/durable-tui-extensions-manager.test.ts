@@ -188,7 +188,7 @@ describe("/extensions disabled checklist", () => {
 	});
 
 	test("re-enabling a disabled installed npm package appends its managed directory and reloads", async () => {
-		const managedDir = "/agent/npm/node_modules/awesome-pi-themes";
+		const managedDir = "/agent/bun/node_modules/awesome-pi-themes";
 		const resolveInstalledNpmDir = vi.fn(async (source: string) =>
 			source === NPM_THEMES.source ? managedDir : undefined,
 		);

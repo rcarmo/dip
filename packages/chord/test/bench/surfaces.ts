@@ -13,7 +13,7 @@
 // its `start`.
 // One side per process, printed as JSON. A/B: copy this file into the other checkout's `test/bench/` and run, from
 // packages/chord, through heavy.sh (pinned to the bench CPUs):
-//   node --conditions=source --experimental-strip-types --expose-gc --no-flush-bytecode --no-warnings \
+//   bun --conditions=source --expose-gc --no-flush-bytecode --no-warnings \
 //     test/bench/surfaces.ts --compare <other checkout>/packages/chord [--rounds 4]
 // which runs both sides alternately, `--rounds` processes each, and prints medians (the first of each process apart,
 // as cold).

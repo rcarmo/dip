@@ -6,7 +6,7 @@
 // change left running when the scope seals is cancelled, rejects and is reported (`transaction_cancelled`). (p3 wraps
 // it as `chord(fn, context)` for Durable's tools.)
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/30-host-root.ts
+//   bun --conditions=source test/examples/30-host-root.ts
 import { BACKGROUND_CONTEXT, withCancel } from "../../src/context/index.ts";
 import { arr, local, method, obj, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

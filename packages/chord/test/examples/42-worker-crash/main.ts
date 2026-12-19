@@ -2,7 +2,7 @@
 // holders see `failed` with the error, and nothing forks until the app retries (a Retry button) or a rollout ships new
 // code. Here: a session crashes, stays failed for a while, then Retry brings it back.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/42-worker-crash/main.ts
+//   bun --conditions=source test/examples/42-worker-crash/main.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";
 import { hostKind } from "../../../src/contracts/index.ts";

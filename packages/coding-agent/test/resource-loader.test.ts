@@ -92,7 +92,7 @@ describe("DefaultResourceLoader", () => {
 				agentDir,
 				settingsManager: SettingsManager.inMemory({
 					packages: ["npm:broken-package"],
-					// Any non-zero exit stands in for an npm install that cannot reach the registry.
+					// Any non-zero exit stands in for an bun install that cannot reach the registry.
 					npmCommand: [process.execPath, "-e", "process.exit(1)"],
 				}),
 			});

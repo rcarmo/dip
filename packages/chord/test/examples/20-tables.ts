@@ -1,7 +1,7 @@
 // Tables: an object's rows in the host's store, declared with `defineTable`, written in transactions (with the
 // object's documents, if it has any), read by key, by page with cursors, and counted.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/20-tables.ts
+//   bun --conditions=source test/examples/20-tables.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, bool, int, local, method, obj, opt, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

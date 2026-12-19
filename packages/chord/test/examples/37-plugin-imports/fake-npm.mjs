@@ -1,4 +1,4 @@
-// A stand-in for `npm install` (the example needs no network): run in a plugin's directory, it copies every
+// A stand-in for `bun install` (the example needs no network): run in a plugin's directory, it copies every
 // `file:` dependency of the plugin's package.json into its node_modules, as npm would install it.
 
 import { cpSync, readFileSync } from "node:fs";

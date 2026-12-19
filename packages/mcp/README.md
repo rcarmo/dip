@@ -10,7 +10,7 @@ The package provides a transport-neutral client core, stdio and Streamable HTTP 
 import { McpClient, StdioTransport } from "@earendil-works/pi-mcp";
 
 const transport = new StdioTransport({
-	command: "npx",
+	command: "bunx",
 	args: ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"],
 });
 const client = new McpClient({

@@ -7,7 +7,7 @@
 // profiler, what it allocates per object (objects collected meanwhile included). With `alloc` as third argument it lists the functions that
 // allocate most in the rebuild.
 // Run by hand from packages/chord (not in CI), pinned to one core on a shared machine:
-//   taskset -c 6 node --conditions=source --experimental-strip-types test/bench/hot-paths.ts [N=170] [rounds=60] [alloc]
+//   taskset -c 6 bun --conditions=source test/bench/hot-paths.ts [N=170] [rounds=60] [alloc]
 import { Session } from "node:inspector/promises";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, hostKind, int, local, method, obj, oneOf, remote, str } from "../../src/contracts/index.ts";

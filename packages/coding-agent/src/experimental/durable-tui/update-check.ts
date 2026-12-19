@@ -1,17 +1,15 @@
-// Fork-side update check: the fork ships its own npm package line, so the
-// startup notice must compare against `@aiwayds/pi-durable-tui`, not upstream
-// pi.dev's release API (which would tell fork users to run `pi update` and
-// reinstall upstream pi). Cached in the agent dir and throttled so repeated
-// starts and resumes do not hit the registry every time. Failures stay silent.
+// Fork-side update check: the startup notice must compare against the fork's
+// GitHub releases, not upstream pi.dev's release API (which would reinstall
+// upstream pi). Cached in the agent dir and throttled so repeated starts and
+// resumes do not hit the release API every time. Failures stay silent.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { getAgentDir, VERSION } from "../../config.ts";
 import { isNewerPackageVersion } from "../../utils/version-check.ts";
 
-export const DURABLE_TUI_PACKAGE_NAME = "@aiwayds/pi-durable-tui";
-/** npm registry dist-tag `latest` endpoint for the fork package. */
-export const DURABLE_TUI_LATEST_URL = `https://registry.npmjs.org/${DURABLE_TUI_PACKAGE_NAME}/latest`;
+export const DURABLE_TUI_RELEASES_URL = "https://github.com/fan56/pi-durable-tui/releases";
+export const DURABLE_TUI_LATEST_URL = "https://api.github.com/repos/fan56/pi-durable-tui/releases/latest";
 
 const DEFAULT_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_TIMEOUT_MS = 4000;
@@ -19,7 +17,7 @@ const CACHE_FILE_NAME = "durable-tui-update-check.json";
 
 export interface DurableTuiUpdate {
 	version: string;
-	/** User-facing notice pointing at the fork's install command. */
+	/** User-facing notice pointing at the fork's release download. */
 	notice: string;
 }
 
@@ -42,7 +40,7 @@ interface UpdateCheckCache {
 
 /** User-facing text for a newer fork release. */
 export function formatDurableTuiUpdateNotice(version: string): string {
-	return `New version ${version} is available. Run: npm i -g ${DURABLE_TUI_PACKAGE_NAME}`;
+	return `New version ${version} is available. Download from: ${DURABLE_TUI_RELEASES_URL}/tag/v${version}`;
 }
 
 async function readCache(cachePath: string): Promise<UpdateCheckCache | undefined> {
@@ -92,15 +90,16 @@ async function fetchLatestVersion(
 		}
 		const data: unknown = await response.json();
 		if (typeof data !== "object" || data === null) return undefined;
-		const version = (data as { version?: unknown }).version;
-		return typeof version === "string" && version.trim() !== "" ? version.trim() : undefined;
+		const tagName = (data as { tag_name?: unknown }).tag_name;
+		if (typeof tagName !== "string") return undefined;
+		return tagName.startsWith("v") ? tagName.slice(1) : tagName;
 	} catch {
 		return undefined;
 	}
 }
 
 /**
- * Checks the registry for a newer `@aiwayds/pi-durable-tui` release. Returns
+ * Checks GitHub Releases for a newer pi-durable-tui release. Returns
  * undefined when already current, offline, skipped, or when the lookup fails
  * (including a 404 while the package does not exist yet).
  */

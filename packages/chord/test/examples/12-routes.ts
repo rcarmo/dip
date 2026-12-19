@@ -2,7 +2,7 @@
 // worker (one `resolve` per address, `authorize` per principal), a guest's `ctx.get` on the server reaching the worker
 // as the guest, and a worker that drops and is resolved again.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/12-routes.ts
+//   bun --conditions=source test/examples/12-routes.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, hostKind, int, local, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { isChordError } from "../../src/data/index.ts";

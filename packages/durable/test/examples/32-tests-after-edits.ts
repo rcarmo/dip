@@ -1,7 +1,7 @@
 // Run the project's tests at the end of every run that edited files, with an `afterRun` hook: the run waits for the
 // tests, a failure starts a fix run, and input sent meanwhile waits for them too.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/32-tests-after-edits.ts
+//   bun --conditions=source test/examples/32-tests-after-edits.ts
 
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";

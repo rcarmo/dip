@@ -3,7 +3,7 @@
  * once, on in-memory storage, so the time is the Harness's and the scheduler's own. Quadratic work shows as four times
  * the time per doubling of `calls`.
  *
- *   node --conditions=source --experimental-strip-types test/scheduler-fanout-bench.ts [calls...]
+ *   bun --conditions=source test/scheduler-fanout-bench.ts [calls...]
  */
 
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/chord/context";

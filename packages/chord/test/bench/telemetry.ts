@@ -6,7 +6,7 @@
 // the burst freed).
 // Run by hand from packages/chord (not in CI), pinned for comparisons; `--noop` measures only the NOOP call (the part
 // that runs on the code before slice 9 too, copied there):
-//   taskset -c 10 node --conditions=source --experimental-strip-types --expose-gc test/bench/telemetry.ts
+//   taskset -c 10 bun --conditions=source --expose-gc test/bench/telemetry.ts
 import { performance } from "node:perf_hooks";
 import { GCProfiler } from "node:v8";
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";

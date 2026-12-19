@@ -2,7 +2,7 @@
 // plugin can allow a host at runtime, a tunnel naming its public host, and take it back; links and sockets through a
 // host no longer allowed are terminated at once.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/46-allowed-hosts/main.ts
+//   bun --conditions=source test/examples/46-allowed-hosts/main.ts
 import { request } from "node:http";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";

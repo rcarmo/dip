@@ -7,7 +7,7 @@
 // SQLite `:memory:` store. A heap reading settles first: six GCs, 20 ms apart, so finalizers and pending callbacks run
 // (a measurement method, not a wait for an event). Run A/B: copy this file into a worktree of the base and alternate.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/list-heap.ts [loaded] [lists]
+//   bun --conditions=source --expose-gc test/bench/list-heap.ts [loaded] [lists]
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { int, listOf, local, method, obj, queries, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

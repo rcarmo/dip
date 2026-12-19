@@ -2,7 +2,7 @@
 // contributes a page, a JSON route and a file download; the server's own code only builds the component, says where
 // Chord's own listener listens, and loads the plugins. Every answer carries the security baseline's headers.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/40-http/main.ts
+//   bun --conditions=source test/examples/40-http/main.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";
 import { createHost } from "../../../src/host/index.ts";

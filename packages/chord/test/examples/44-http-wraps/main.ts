@@ -2,7 +2,7 @@
 // outermost first). Here the notes plugin wraps its own route to add a header, and an audit plugin wraps every route
 // to log it; the audit plugin needs no route of its own.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/44-http-wraps/main.ts
+//   bun --conditions=source test/examples/44-http-wraps/main.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";
 import { createHost } from "../../../src/host/index.ts";

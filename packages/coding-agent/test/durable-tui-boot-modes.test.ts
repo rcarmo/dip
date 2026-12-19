@@ -71,8 +71,8 @@ describe("resolveExtensionBootPlan", () => {
 	test("with a disabled package loads the enabled set from local and installed npm directories", async () => {
 		const localAlpha = await makeDir("pkgs", "pi-alpha");
 		const localBeta = await makeDir("pkgs", "pi-beta");
-		const installedThemes = await makeDir("agent", "npm", "node_modules", "awesome-pi-themes");
-		const installedScoped = await makeDir("agent", "npm", "node_modules", "@aiwayds", "pi-orchestrator");
+		const installedThemes = await makeDir("agent", "bun", "node_modules", "awesome-pi-themes");
+		const installedScoped = await makeDir("agent", "bun", "node_modules", "@aiwayds", "pi-orchestrator");
 		await writeSettings([
 			localAlpha,
 			localBeta,
@@ -141,7 +141,7 @@ describe("resolveExtensionBootPlan", () => {
 
 describe("resolveInstalledNpmPackageDir", () => {
 	test("resolves an installed scoped npm package to its node_modules directory", async () => {
-		const installedScoped = await makeDir("agent", "npm", "node_modules", "@aiwayds", "pi-orchestrator");
+		const installedScoped = await makeDir("agent", "bun", "node_modules", "@aiwayds", "pi-orchestrator");
 
 		expect(await resolveInstalledNpmPackageDir("npm:@aiwayds/pi-orchestrator", agentDir)).toBe(installedScoped);
 		expect(await resolveInstalledNpmPackageDir("npm:@aiwayds/pi-orchestrator@2.0.0", agentDir)).toBe(installedScoped);

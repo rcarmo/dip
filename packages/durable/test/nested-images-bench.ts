@@ -8,7 +8,7 @@
  * every 5 ms and at each commit; after a GC once the run settles, after `waitForIdle()`, and after reopening; all over
  * the heap after a GC before opening), the number of nested task records, and the size of the largest one.
  *
- *   node --conditions=source --experimental-strip-types --expose-gc test/nested-images-bench.ts [count]
+ *   bun --conditions=source --expose-gc test/nested-images-bench.ts [count]
  */
 
 import { randomBytes } from "node:crypto";

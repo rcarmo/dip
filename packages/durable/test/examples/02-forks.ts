@@ -1,6 +1,6 @@
 // Fork a conversation.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/02-forks.ts
+//   bun --conditions=source test/examples/02-forks.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createSession, defineDoc, MemoryStorage } from "../../src/index.ts";
 

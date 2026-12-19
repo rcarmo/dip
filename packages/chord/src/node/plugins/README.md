@@ -42,7 +42,7 @@ await plugins.rollout([plugins.step("server", server), workers.step("workers")],
   default export a facet. A plugin's **package** is the nearest `package.json` at or above its facet files inside its
   repository (none: no dependencies): its `dependencies` are bundled, `"chord": { "external": [...] }` keeps named
   packages external in Node builds (loaded from its `node_modules`, native addons included; they stay in Node's module
-  cache until a restart); its **install top** is where `npm install` runs, the nearest directory above it inside the
+  cache until a restart); its **install top** is where `bun install` runs, the nearest directory above it inside the
   repository whose `package.json` lists it in `workspaces` (by npm's own rule, ported from `@npmcli/map-workspaces`),
   else
   its own. A package's `name` plays no role. Whether a `package.json` lists plugins is one rule (`pluginListing`), which
@@ -112,7 +112,7 @@ await plugins.rollout([plugins.step("server", server), workers.step("workers")],
 - `mapStack(error)`: the error's stack with plugin scripts' positions mapped through their source maps
   (`notes/worker.ts:12:3`), for the app's reporters; nothing global. A script's map is kept while any evaluation of it
   lives (its facet, on any host, or the error its evaluation threw).
-- `installDependencies(plugin, ctx, { npmCommand? })`: `npm install --omit=dev --legacy-peer-deps --ignore-scripts
+- `installDependencies(plugin, ctx, { npmCommand? })`: `bun install --omit=dev --legacy-peer-deps --ignore-scripts
   --no-audit --no-fund` at the plugin's install top (npm's git dependencies with a ref included): every plugin sharing
   that top gets its packages; a plugin without a `package.json` has none to install. A plugin inside another
   repository is a dependency on that whole repository, imported by path into it (`@bob/plugins/notes/contract.ts`) or

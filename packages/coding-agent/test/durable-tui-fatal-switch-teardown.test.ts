@@ -160,7 +160,7 @@ describe("production fatal handler registration", () => {
 			expect(process.exitCode).toBe(1);
 		} finally {
 			consoleError.mockRestore();
-			process.exitCode = exitCodeBefore;
+			process.exitCode = exitCodeBefore ?? 0;
 		}
 	});
 });
@@ -264,7 +264,7 @@ describe("DurableTuiInteractiveMode fatal wiring", () => {
 			expect(process.exitCode).toBe(1);
 		} finally {
 			consoleError.mockRestore();
-			process.exitCode = exitCodeBefore;
+			process.exitCode = exitCodeBefore ?? 0;
 		}
 	});
 });

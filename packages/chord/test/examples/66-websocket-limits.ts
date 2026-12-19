@@ -1,6 +1,6 @@
 // WebSocket frame limits: an oversized frame receives close code 1009 instead of an abrupt disconnect.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/66-websocket-limits.ts
+//   bun --conditions=source test/examples/66-websocket-limits.ts
 
 import { WebSocket } from "ws";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";

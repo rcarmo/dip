@@ -2,7 +2,7 @@
 // session starts its worker; once nobody uses it for `idleMs`, the worker stops. The worker's code is the sessions
 // plugin (`plugins/`), built by the server and shipped to the worker.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/41-workers/main.ts
+//   bun --conditions=source test/examples/41-workers/main.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";
 import { hostKind } from "../../../src/contracts/index.ts";

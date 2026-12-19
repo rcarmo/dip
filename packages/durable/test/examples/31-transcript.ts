@@ -2,7 +2,7 @@
 // into the client's whole transcript, marks entries a stall skipped as a gap, and loads them, and earlier pages, on
 // demand. A client that drops resumes after the newest entry it has.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/31-transcript.ts
+//   bun --conditions=source test/examples/31-transcript.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";
 import {

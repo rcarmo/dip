@@ -4,7 +4,7 @@
 // `finally`, so the last output reaches `outcome.state` after an abort too; `running` is ordinary state, which
 // per-principal views filter (a guest sees no output); `finish` records an entry and chains a second job.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/19-jobs.ts
+//   bun --conditions=source test/examples/19-jobs.ts
 import { BACKGROUND_CONTEXT, type Context } from "../../src/context/index.ts";
 import { arr, hostKind, int, local, method, obj, remote, type Static, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";
@@ -199,7 +199,7 @@ console.log("guest sees:", guest.shells.value);
 
 // 4. One run at a time: a second command is refused while the first runs.
 try {
-	await runShell({ command: "npm run build", lines: 1, requestId: "r2" }, context);
+	await runShell({ command: "bun run build", lines: 1, requestId: "r2" }, context);
 } catch (error) {
 	console.log("second run refused:", (error as Error).message);
 }

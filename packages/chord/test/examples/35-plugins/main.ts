@@ -7,7 +7,7 @@
 // edited on disk, the watcher marks the plugin, the app builds it and rolls it out (server, then worker), a holder sees
 // one frame, and the clock plugin is untouched (not in the reports, its object the same).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/35-plugins/main.ts
+//   bun --conditions=source test/examples/35-plugins/main.ts
 import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

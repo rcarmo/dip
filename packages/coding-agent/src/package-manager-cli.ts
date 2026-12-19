@@ -102,21 +102,20 @@ async function fetchInstallerArtifact(url: string, label: string): Promise<strin
 	return await response.text();
 }
 
-async function runManagedNpmCi(stageDir: string): Promise<void> {
-	// No age-gate override: the release lockfile pins every package, so npm never
-	// resolves versions and a configured min-release-age does not apply.
-	const args = [
-		"ci",
-		"--ignore-scripts",
-		"--omit=dev",
-		"--include=optional",
-		"--no-fund",
-		"--no-audit",
-		"--loglevel=error",
-		"--progress=false",
-	];
-	const code = await waitForChildProcess(spawnProcess("npm", args, { cwd: stageDir, stdio: "inherit" }));
-	if (code !== 0) throw new Error(`npm ${args.join(" ")} exited with code ${code ?? "unknown"}`);
+async function runManagedBunInstall(stageDir: string): Promise<void> {
+	const bunCommand = process.env.BUN_BIN?.trim() || "bun";
+	const version = spawnProcessSync(bunCommand, ["--version"], {
+		encoding: "utf8",
+		stdio: ["ignore", "pipe", "pipe"],
+	});
+	if (version.error || version.status !== 0 || version.stdout.trim() !== "1.5.0") {
+		throw new Error(
+			`Bun 1.5.0 is required for managed installs; ${bunCommand} is ${version.stdout.trim() || "unavailable"}`,
+		);
+	}
+	const args = ["install", "--frozen-lockfile", "--production", "--ignore-scripts", "--cwd", stageDir];
+	const code = await waitForChildProcess(spawnProcess(bunCommand, args, { cwd: stageDir, stdio: "inherit" }));
+	if (code !== 0) throw new Error(`bun ${args.join(" ")} exited with code ${code ?? "unknown"}`);
 }
 
 /**
@@ -133,12 +132,7 @@ function getManagedReleaseVerifyEnv(): NodeJS.ProcessEnv {
 }
 
 function verifyManagedRelease(releaseDir: string, expectedVersion: string): void {
-	const binPath = join(
-		releaseDir,
-		"node_modules",
-		".bin",
-		process.platform === "win32" ? `${APP_NAME}.cmd` : APP_NAME,
-	);
+	const binPath = join(releaseDir, "node_modules", ".bin", process.platform === "win32" ? `${APP_NAME}.cmd` : APP_NAME);
 	const result = spawnProcessSync(binPath, ["--version"], {
 		encoding: "utf8",
 		stdio: ["ignore", "pipe", "pipe"],
@@ -255,14 +249,14 @@ async function runManagedSelfUpdate(managedRoot: string, version: string): Promi
 
 		mkdirSync(stagingRoot, { recursive: true });
 		stageDir = mkdtempSync(join(stagingRoot, "update-"));
-		const [packageJsonContent, packageLockContent] = await Promise.all([
+		const [packageJsonContent, bunLockContent] = await Promise.all([
 			fetchInstallerArtifact(`${releaseUrl}/package.json`, "package.json"),
-			fetchInstallerArtifact(`${releaseUrl}/package-lock.json`, "package-lock.json"),
+			fetchInstallerArtifact(`${releaseUrl}/bun.lock`, "bun.lock"),
 		]);
 		writeFileSync(join(stageDir, "package.json"), packageJsonContent);
-		writeFileSync(join(stageDir, "package-lock.json"), packageLockContent);
+		writeFileSync(join(stageDir, "bun.lock"), bunLockContent);
 
-		await runManagedNpmCi(stageDir);
+		await runManagedBunInstall(stageDir);
 		verifyManagedRelease(stageDir, version);
 		renameSync(stageDir, releaseDir);
 		activateManagedRelease(managedRoot, version);
@@ -576,8 +570,7 @@ function parsePackageCommand(args: string[]): PackageCommandOptions | undefined 
 			updateTarget = { type: "models" };
 		} else if (extensionFlagSource) {
 			if (selfFlag || extensionsFlag || allFlag) {
-				conflictingOptions =
-					conflictingOptions ?? "--extension cannot be combined with --self, --extensions, or --all";
+				conflictingOptions = conflictingOptions ?? "--extension cannot be combined with --self, --extensions, or --all";
 			}
 			if (source) {
 				conflictingOptions = conflictingOptions ?? "--extension cannot be combined with a positional source";
@@ -590,8 +583,7 @@ function parsePackageCommand(args: string[]): PackageCommandOptions | undefined 
 			} else {
 				if (extensionsFlag || selfFlag || allFlag) {
 					conflictingOptions =
-						conflictingOptions ??
-						"positional update targets cannot be combined with --self, --extensions, or --all";
+						conflictingOptions ?? "positional update targets cannot be combined with --self, --extensions, or --all";
 				}
 				updateTarget = { type: "extensions", source };
 			}
@@ -1207,9 +1199,7 @@ export async function handlePackageCommand(
 			case "update": {
 				const target = options.updateTarget ?? { type: "self" };
 				if (options.showExtensionsSkippedNote) {
-					console.log(
-						chalk.dim(`Extensions are skipped. Run ${APP_NAME} update --extensions to update extensions.`),
-					);
+					console.log(chalk.dim(`Extensions are skipped. Run ${APP_NAME} update --extensions to update extensions.`));
 				}
 				if (updateTargetIncludesExtensions(target)) {
 					const updateSource = target.type === "extensions" ? target.source : undefined;
@@ -1227,9 +1217,7 @@ export async function handlePackageCommand(
 						);
 					} else if (updatedPackages.length === 0) {
 						console.log(
-							chalk.green(
-								updateSource ? `${updateSource} is already up to date` : "Packages are already up to date",
-							),
+							chalk.green(updateSource ? `${updateSource} is already up to date` : "Packages are already up to date"),
 						);
 					} else {
 						const count = updatedPackages.length;
@@ -1281,9 +1269,7 @@ export async function handlePackageCommand(
 
 					const installMethod = detectInstallMethod();
 					if (process.platform === "win32" && installMethod !== "npm" && installMethod !== "pnpm") {
-						console.error(
-							chalk.red(`${APP_NAME} self-update on Windows is only supported for npm and pnpm installs.`),
-						);
+						console.error(chalk.red(`${APP_NAME} self-update on Windows is only supported for npm and pbun installs.`));
 						console.error(chalk.dim(`Detected install method: ${installMethod}. Update ${APP_NAME} manually.`));
 						process.exitCode = 1;
 						return true;
@@ -1321,7 +1307,7 @@ export async function handlePackageCommand(
 						restoreLauncherShebang(selfUpdatePlan.packageName, bunLauncherShebang);
 					}
 					console.log(chalk.green(`Updated ${APP_NAME} from ${VERSION} to ${selfUpdatePlan.version}`));
-					// The pi.dev installer migrates global npm installs to a managed install
+					// The pi.dev installer migrates global bun installs to a managed install
 					// that pins all dependencies. It does not migrate pnpm, yarn, or bun installs.
 					if (installMethod === "npm") {
 						const installerCommand =
@@ -1329,7 +1315,7 @@ export async function handlePackageCommand(
 								? 'powershell -c "irm https://pi.dev/install.ps1 | iex"'
 								: "curl -fsSL https://pi.dev/install.sh | sh";
 						console.log();
-						console.log(chalk.yellow(`This npm installation of ${APP_NAME} does not pin its dependencies.`));
+						console.log(chalk.yellow(`This bun installation of ${APP_NAME} does not pin its dependencies.`));
 						console.log(chalk.yellow("Run the installer to migrate to a managed installation that does:"));
 						console.log();
 						console.log(`  ${chalk.bold(installerCommand)}`);

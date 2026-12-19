@@ -1,7 +1,7 @@
 // Surviving drops: a reference held before any link exists, `ref.state` as it follows the link, calls parked while
 // loading and sent in order once live, a call in flight when the link drops, and the re-hold after `connect` again.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/10-drops.ts
+//   bun --conditions=source test/examples/10-drops.ts
 import { BACKGROUND_CONTEXT, type Context } from "../../src/context/index.ts";
 import { arr, hostKind, int, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

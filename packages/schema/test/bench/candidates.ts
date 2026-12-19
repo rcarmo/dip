@@ -1,6 +1,6 @@
 // The validators the benchmarks compare, each behind the same interface: compile a schema, then check values.
 // Every library is used through its fastest boolean path and keeps the object it returns, as an application would.
-// Run the benchmarks through `npm run bench`, which sets ATA_NO_NATIVE=1: ata-validator's optional native addon only
+// Run the benchmarks through `bun run bench`, which sets ATA_NO_NATIVE=1: ata-validator's optional native addon only
 // serves its buffer APIs, and the verdicts measured here are JavaScript either way.
 
 import { Validator as CfValidator } from "@cfworker/json-schema";

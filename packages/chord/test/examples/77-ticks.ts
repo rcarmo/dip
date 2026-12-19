@@ -7,7 +7,7 @@
 // granted is built or sent. A reference has the plain members always, the given ones while granted, and `granted`
 // (ticks and members). When the caller's role changes, its object is rebuilt and the same reference rebinds.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/77-ticks.ts
+//   bun --conditions=source test/examples/77-ticks.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import {
 	arr,

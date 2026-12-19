@@ -4,7 +4,7 @@
 // `app.importData` makes another address from it (refusing one that has data) and the next request starts its
 // worker on the imported store and files. Archives of another app are refused.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/55-app-export/main.ts
+//   bun --conditions=source test/examples/55-app-export/main.ts
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

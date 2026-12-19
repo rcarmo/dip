@@ -5,7 +5,7 @@
 // (`self.writable`) whose changes recompose. Readers follow the composed value (`self.registry`, a dependency like
 // `self.get`; `host.registry` outside objects) and guard each contribution where they call it.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/29-registries.ts
+//   bun --conditions=source test/examples/29-registries.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { local, method, obj, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

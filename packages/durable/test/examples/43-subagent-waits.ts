@@ -2,7 +2,7 @@
 // settles. The child itself parks on a person's answer, so while the person thinks, every task is parked and the
 // Session needs no process.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/43-subagent-waits.ts
+//   bun --conditions=source test/examples/43-subagent-waits.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { AssistantMessage, ToolResultMessage } from "@earendil-works/pi-ai";
 import { createModels } from "@earendil-works/pi-ai/models";

@@ -14,7 +14,7 @@ dependencies.
 ## Installation
 
 ```bash
-npm install @earendil-works/pi-schema
+bun install @earendil-works/pi-schema
 ```
 
 ## Usage
@@ -278,7 +278,7 @@ property whose name comes from a list costs a few nanoseconds.
 
 ### Reproduce
 
-`npm run bench` in `packages/schema` takes about 12 minutes. It runs every library through its fastest boolean path
+`bun run bench` in `packages/schema` takes about 12 minutes. It runs every library through its fastest boolean path
 (ata's `isValidObject()`) and keeps the object each returns. ata runs with `ATA_NO_NATIVE=1`: its optional native
 addon only serves its buffer APIs. The scripts are in `test/bench/`.
 

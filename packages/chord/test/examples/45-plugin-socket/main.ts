@@ -2,7 +2,7 @@
 // server checks the origin and authenticates first: without a principal the upgrade is refused before plugin code.
 // Here the app's authenticator reads a principal from a header (a real app: a signed cookie, `readCookie`).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/45-plugin-socket/main.ts
+//   bun --conditions=source test/examples/45-plugin-socket/main.ts
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { WebSocket } from "ws";

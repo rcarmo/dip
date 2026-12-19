@@ -164,7 +164,7 @@ describe("DefaultPackageManager git update", () => {
 			expect(executedCommands).not.toContain("git reset --hard @{upstream}");
 			expect(executedCommands).not.toContain("git reset --hard origin/HEAD");
 			expect(executedCommands).not.toContain("git clean -fdx");
-			expect(executedCommands).not.toContain("npm install");
+			expect(executedCommands).not.toContain("bun install");
 		});
 
 		it("should update to latest commit when remote has new commits", async () => {
@@ -227,7 +227,7 @@ describe("DefaultPackageManager git update", () => {
 
 			expect(getCurrentCommit(installedDir)).toBe(newCommit);
 			expect(executedCommands).toContain("git clean -fdx");
-			expect(executedCommands.some((command) => command.startsWith("npm install"))).toBe(true);
+			expect(executedCommands.some((command) => command.startsWith("bun install"))).toBe(true);
 			expect(progressMessages.some((message) => message.includes("Could not remove all untracked files"))).toBe(
 				true,
 			);

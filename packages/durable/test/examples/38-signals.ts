@@ -1,7 +1,7 @@
 // Signals: a typed JSON value delivered to a live task from outside, and what each delivery returns. A value that
 // arrives before the task sleeps on its key is kept, and the sleep wakes at once.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/38-signals.ts
+//   bun --conditions=source test/examples/38-signals.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";
 import { obj, str } from "@earendil-works/pi-schema";

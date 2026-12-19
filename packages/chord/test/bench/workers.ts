@@ -1,7 +1,7 @@
 // Benchmark of the workers component (slice 10 §7): a worker's cold start with shipped scripts (fork to `started`, fork
 // to `ready`, medians over runs) and the server's memory per idle worker (heap after a GC, 20 workers running idle).
 // Run by hand from packages/chord (not in CI), pinned:
-//   taskset -c 6 node --conditions=source --experimental-strip-types --expose-gc test/bench/workers.ts
+//   taskset -c 6 bun --conditions=source --expose-gc test/bench/workers.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { hostKind, str } from "../../src/contracts/index.ts";

@@ -4,7 +4,7 @@
 // change it. Arguments may follow a value. `self.count` is the exact number of rows, and expensive: every run reads
 // every matching row. `page` reads without a live read.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/70-named-queries.ts
+//   bun --conditions=source test/examples/70-named-queries.ts
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";
 import { BACKGROUND_CONTEXT, withTelemetry } from "../../src/context/index.ts";
 import { arr, bool, int, local, method, obj, queries, str } from "../../src/contracts/index.ts";

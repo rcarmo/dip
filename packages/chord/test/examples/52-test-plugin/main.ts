@@ -5,7 +5,7 @@
 // contracts its requests wait for unserved are listed. Here (`plugins/`): the stats plugin, with a stub for the notes
 // plugin, its indexer read from the collected `Indexers`, and the `Tags` contract it waits for listed.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/52-test-plugin/main.ts
+//   bun --conditions=source test/examples/52-test-plugin/main.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT } from "../../../src/context/index.ts";
 import { testPlugin } from "../../../src/node/plugins/index.ts";

@@ -4,14 +4,11 @@ The official durable coding agent is in development; this is a preview that runs
 the stable pi TUI on the durable runtime. See the README for what works and what
 is not wired yet.
 
-Requires Node >= 24. The durable store uses `node:sqlite`, which Bun does not
-implement — that is why this ships a bundle rather than a single-file binary.
+The release is one Bun 1.5 AOT executable for each platform. It needs no Node,
+Bun, or external `node_modules` installation.
 
-**Install (npm):** `npm i -g @aiwayds/pi-durable-tui`, then run
-`pi-durable-tui`.
-
-**Install (archive):** unpack the archive for your platform, then
-`npm install --omit=dev` and `./pi-durable-tui`.
+**Install:** unpack the archive for your platform, make the contained executable
+executable if needed, and run it directly.
 
 ## 0.16.0 — 2026-12-19
 

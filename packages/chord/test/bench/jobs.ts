@@ -3,7 +3,7 @@
 // same job in memory. Median and p95 per operation over several bursts. A disk commit is not held to the in-memory
 // number: the persisted columns show what a run's records cost on the store.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/jobs.ts
+//   bun --conditions=source --expose-gc test/bench/jobs.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

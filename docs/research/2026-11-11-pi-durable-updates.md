@@ -243,7 +243,7 @@ Effect on published durable typings (verified by tarball diff): durable 1.5.0 `.
 ### 4.3 Session persistence and rehydration
 
 Terminology in this repo: "hydrate" appears in two unrelated places — model-catalog hydration
-(`npm run hydrate:model-data`, build-time, not a session concept) and transcript rehydration on
+(`bun run hydrate:model-data`, build-time, not a session concept) and transcript rehydration on
 resume (`transcript-rebuild.ts` rebuilding from durable entries). Facts for both:
 
 - **Durable session storage** [released 1.5.1]: new read-only JSONL open for viewers
@@ -455,7 +455,7 @@ that file in `ed4f48840`.
 
 ## 6. Not verified / not done
 
-- **No code was built or tested.** No `npm ci`, no `npm run check`, no fork or upstream test suite
+- **No code was built or tested.** No `npm ci`, no `bun run check`, no fork or upstream test suite
   run. The chord import findings are from published `.d.ts`/export maps, not from a compile of the
   fork against 1.5.1.
 - The 387-commit window was triaged by path filters (`packages/durable`, `packages/chord`,

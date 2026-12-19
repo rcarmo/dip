@@ -7,6 +7,8 @@ import {
 	resizeImageInProcess,
 } from "./image-resize-core.ts";
 
+declare const PI_BUNDLED_AOT: boolean;
+
 export type { ImageResizeOptions, ResizedImage } from "./image-resize-core.ts";
 
 function toTransferableBytes(input: Uint8Array): Uint8Array<ArrayBuffer> {
@@ -98,9 +100,15 @@ export async function resizeImage(
 	// new URL(..., import.meta.url). Try the string path first under Bun so the
 	// release binary uses the embedded worker instead of falling back in-process.
 	if (typeof process.versions.bun === "string") {
+		const workerPath =
+			typeof PI_BUNDLED_AOT !== "undefined" && PI_BUNDLED_AOT
+				? "./src/utils/image-resize-worker.js"
+				: "./src/utils/image-resize-worker.ts";
 		try {
-			return await resizeImageInWorker("./src/utils/image-resize-worker.ts", inputBytes, mimeType, options);
-		} catch {}
+			return await resizeImageInWorker(workerPath, inputBytes, mimeType, options);
+		} catch {
+			// Fall back to the URL-based worker or in-process implementation below.
+		}
 	}
 
 	try {

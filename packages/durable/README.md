@@ -40,7 +40,7 @@ Built on [`@earendil-works/pi-ai`](../ai/README.md) for model access and `@earen
 ## Installation
 
 ```bash
-npm install @earendil-works/pi-durable @earendil-works/pi-ai @earendil-works/chord
+bun install @earendil-works/pi-durable @earendil-works/pi-ai @earendil-works/chord
 ```
 
 ## Quick Start
@@ -1105,7 +1105,7 @@ A failure closes the Harness by itself; `closed` settles once that close is done
 Runnable examples live in [`test/examples`](test/examples). Run one from this package directory with:
 
 ```bash
-node --conditions=source --experimental-strip-types test/examples/13-chat.ts
+bun --conditions=source test/examples/13-chat.ts
 ```
 
 | Example | Shows |
@@ -1152,7 +1152,7 @@ Examples that call OpenAI need `OPENAI_API_KEY`; most use the faux provider othe
 
 - [`docs/spec.md`](https://github.com/earendil-works/pi/blob/main/packages/durable/docs/spec.md): the normative specification
 
-Benchmarks: `npm run bench:storage`, `npm run bench:storage:memory`, `npm run bench:tool-output`, and `npm run bench:nested-tools`.
+Benchmarks: `bun run bench:storage`, `bun run bench:storage:memory`, `bun run bench:tool-output`, and `bun run bench:nested-tools`.
 
 ## License
 

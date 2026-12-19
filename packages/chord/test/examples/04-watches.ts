@@ -2,7 +2,7 @@
 // what changed meanwhile folded into one call; a derive that throws gives a `failed` call, the watch stays open, and
 // its next value arrives as a root replacement (it heals on a later change).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/04-watches.ts
+//   bun --conditions=source test/examples/04-watches.ts
 import { BACKGROUND_CONTEXT, withCancel } from "../../src/context/index.ts";
 import { int, local, method, obj } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

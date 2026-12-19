@@ -2,7 +2,7 @@
 // person's answer, so the Session needs no process meanwhile; "go on" answers the run with a steer the next request
 // sees, "stop" ends the run with `{ terminate: true }`, as a round whose calls all asked to terminate.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/46-after-tools-terminate.ts
+//   bun --conditions=source test/examples/46-after-tools-terminate.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";
 import { fauxAssistantMessage, fauxProvider, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";

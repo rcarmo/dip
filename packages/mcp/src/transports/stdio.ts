@@ -31,7 +31,7 @@ function killProcessTree(child: ChildProcess, signal: NodeJS.Signals): void {
 	}
 	if (USE_PROCESS_GROUPS && pid !== undefined) {
 		try {
-			// Negative pid: the whole group, so wrappers like `npx` or `uvx` do not leave the server behind.
+			// Negative pid: the whole group, so wrappers like `bunx` or `uvx` do not leave the server behind.
 			process.kill(-pid, signal);
 			return;
 		} catch {

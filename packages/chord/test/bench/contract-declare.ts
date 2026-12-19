@@ -5,7 +5,7 @@
 // Times are medians per declaration (or per ten-version history) over the rounds after a warm-up; the heap is read
 // after collections with KEPT contracts (histories) alive, per contract.
 // Run by hand from packages/chord (not in CI), through heavy.sh bench:
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/contract-declare.ts [rounds=400]
+//   bun --conditions=source --expose-gc test/bench/contract-declare.ts [rounds=400]
 import { type Contract, evolve, hostKind, method, remote, str } from "../../src/contracts/index.ts";
 
 const ROUNDS = Number(process.argv[2] ?? 400);

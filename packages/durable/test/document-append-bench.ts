@@ -3,7 +3,7 @@
  * journal can be stored. Reports milliseconds and microseconds per append at each size. An append costs one copy of the
  * array for the next immutable value; the family's cost stays flat.
  *
- *   node --conditions=source --experimental-strip-types test/document-append-bench.ts [N,...]
+ *   bun --conditions=source test/document-append-bench.ts [N,...]
  */
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/chord/context";
 import { defineDoc, defineDocFamily } from "../src/documents.ts";

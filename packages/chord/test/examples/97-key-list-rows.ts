@@ -5,7 +5,7 @@
 // chunks would give up the query's order. The price is the prefetch: a page reads its rows before the first is
 // yielded; a caller wanting smaller pages reads `tx.page` with its own limit (and binds the list per page).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/97-key-list-rows.ts
+//   bun --conditions=source test/examples/97-key-list-rows.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, int, local, method, obj, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

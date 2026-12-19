@@ -4,7 +4,7 @@
 // the held object at once, with no message. Each reference keeps its own release: releasing two sends nothing, the
 // last sends the one `release`, and a reference made after it holds anew.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/68-shared-holds.ts
+//   bun --conditions=source test/examples/68-shared-holds.ts
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { hostKind, int, method, obj, remote } from "../../src/contracts/index.ts";

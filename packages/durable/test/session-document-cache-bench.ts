@@ -3,7 +3,7 @@
  * long-running agent with subagents does; then, at a few retention settings, reports the documents left in the cache,
  * the bytes live objects retain (from heap snapshots) per conversation, and the cost of reading a document of an old conversation again.
  *
- *   node --conditions=source --experimental-strip-types test/session-document-cache-bench.ts [N...]
+ *   bun --conditions=source test/session-document-cache-bench.ts [N...]
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

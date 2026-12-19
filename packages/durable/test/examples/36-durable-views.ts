@@ -3,7 +3,7 @@
 // host's store, Durable adopts its commits inside the store's commit step, in the host's batch: a derive over two views
 // of one commit computes once, and a watcher gets one frame per commit.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/36-durable-views.ts
+//   bun --conditions=source test/examples/36-durable-views.ts
 
 import {
 	arr,

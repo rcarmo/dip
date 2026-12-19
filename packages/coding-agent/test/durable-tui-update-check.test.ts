@@ -24,44 +24,43 @@ afterEach(async () => {
 });
 
 describe("checkForDurableTuiUpdate", () => {
-	test("reports a newer fork release with the npm install command", async () => {
-		const fetchMock = vi.fn(async () => Response.json({ version: "0.14.0" }));
+	test("reports a newer fork release from GitHub", async () => {
+		const fetchMock = vi.fn(() => Promise.resolve(Response.json({ tag_name: "v0.14.0" })));
 		vi.stubGlobal("fetch", fetchMock);
 
 		const update = await checkForDurableTuiUpdate("0.13.0", { cachePath, now: () => 1_000 });
 
 		expect(update).toEqual({
 			version: "0.14.0",
-			notice: "New version 0.14.0 is available. Run: npm i -g @aiwayds/pi-durable-tui",
+			notice:
+				"New version 0.14.0 is available. Download from: https://github.com/fan56/pi-durable-tui/releases/tag/v0.14.0",
 		});
-		expect(update?.notice).toContain("Run: npm i -g @aiwayds/pi-durable-tui");
-		expect(DURABLE_TUI_LATEST_URL).toBe("https://registry.npmjs.org/@aiwayds/pi-durable-tui/latest");
-		expect(fetchMock).toHaveBeenCalledWith(
-			DURABLE_TUI_LATEST_URL,
-			expect.objectContaining({
-				headers: expect.objectContaining({ accept: "application/json" }),
-			}),
-		);
+		expect(update?.notice).toContain("Download from: https://github.com/fan56/pi-durable-tui/releases/tag/v0.14.0");
+		expect(DURABLE_TUI_LATEST_URL).toBe("https://api.github.com/repos/fan56/pi-durable-tui/releases/latest");
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		const call = fetchMock.mock.calls[0];
+		expect(call).toBeDefined();
+		if (call === undefined) throw new Error("update check did not fetch the release endpoint");
+		expect(call[0]).toBe(DURABLE_TUI_LATEST_URL);
+		expect(call[1]?.headers).toMatchObject({ accept: "application/json" });
 	});
 
 	test("stays silent when the package is not published (404)", async () => {
-		const fetchMock = vi.fn(async () => new Response("not found", { status: 404 }));
+		const fetchMock = vi.fn(() => Promise.resolve(new Response("not found", { status: 404 })));
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(checkForDurableTuiUpdate("0.13.0", { cachePath, now: () => 1_000 })).resolves.toBeUndefined();
 	});
 
 	test("stays silent on network failure", async () => {
-		const fetchMock = vi.fn(async () => {
-			throw new Error("fetch failed");
-		});
+		const fetchMock = vi.fn(() => Promise.reject(new Error("fetch failed")));
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(checkForDurableTuiUpdate("0.13.0", { cachePath, now: () => 1_000 })).resolves.toBeUndefined();
 	});
 
 	test("stays silent when the installed version is current", async () => {
-		const fetchMock = vi.fn(async () => Response.json({ version: "0.13.0" }));
+		const fetchMock = vi.fn(() => Promise.resolve(Response.json({ tag_name: "v0.13.0" })));
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(checkForDurableTuiUpdate("0.13.0", { cachePath, now: () => 1_000 })).resolves.toBeUndefined();
@@ -69,7 +68,7 @@ describe("checkForDurableTuiUpdate", () => {
 
 	test("caches the lookup and throttles network checks across starts", async () => {
 		let now = 10_000;
-		const fetchMock = vi.fn(async () => Response.json({ version: "0.14.0" }));
+		const fetchMock = vi.fn(() => Promise.resolve(Response.json({ tag_name: "v0.14.0" })));
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
@@ -90,7 +89,7 @@ describe("checkForDurableTuiUpdate", () => {
 	});
 
 	test("throttles repeated failed lookups without surfacing an error", async () => {
-		const fetchMock = vi.fn(async () => new Response("not found", { status: 404 }));
+		const fetchMock = vi.fn(() => Promise.resolve(new Response("not found", { status: 404 })));
 		vi.stubGlobal("fetch", fetchMock);
 
 		await checkForDurableTuiUpdate("0.13.0", { cachePath, now: () => 1_000, intervalMs: 60_000 });
@@ -100,7 +99,7 @@ describe("checkForDurableTuiUpdate", () => {
 	});
 
 	test("skips the lookup when disabled", async () => {
-		const fetchMock = vi.fn(async () => Response.json({ version: "0.14.0" }));
+		const fetchMock = vi.fn(() => Promise.resolve(Response.json({ tag_name: "v0.14.0" })));
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
@@ -111,7 +110,7 @@ describe("checkForDurableTuiUpdate", () => {
 
 	test("formats the fork update notice", () => {
 		expect(formatDurableTuiUpdateNotice("1.2.3")).toBe(
-			"New version 1.2.3 is available. Run: npm i -g @aiwayds/pi-durable-tui",
+			"New version 1.2.3 is available. Download from: https://github.com/fan56/pi-durable-tui/releases/tag/v1.2.3",
 		);
 	});
 });

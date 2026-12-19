@@ -4,7 +4,7 @@
 // receiving a streamed reply into a 500 KB view, directly and through a relay (the worker folds either way: its window
 // is per origin), in virtual time; 10,000 calls from one tab with another tab's latency through the relay.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc --no-flush-bytecode test/bench/relay.ts
+//   bun --conditions=source --expose-gc --no-flush-bytecode test/bench/relay.ts
 // (`--no-flush-bytecode`: V8 otherwise drops the bytecode of functions idle during a stall, which reads as freed heap.)
 // The same file is the forked worker when its first argument is `worker`.
 import { type ChildProcess, fork } from "node:child_process";

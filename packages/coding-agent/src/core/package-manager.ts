@@ -894,9 +894,7 @@ function applyPatterns(allPaths: string[], patterns: string[], baseDir: string):
 function applyAutoloadDisabledPatterns(allPaths: string[], patterns: string[], baseDir: string): Map<string, boolean> {
 	const result = new Map<string, boolean>();
 	for (const pattern of patterns) {
-		const target = pattern.slice(
-			pattern.startsWith("+") || pattern.startsWith("-") || pattern.startsWith("!") ? 1 : 0,
-		);
+		const target = pattern.slice(pattern.startsWith("+") || pattern.startsWith("-") || pattern.startsWith("!") ? 1 : 0);
 		const enabled = !pattern.startsWith("-") && !pattern.startsWith("!");
 		const exact = pattern.startsWith("+") || pattern.startsWith("-");
 		for (const filePath of allPaths) {
@@ -917,6 +915,7 @@ export class DefaultPackageManager implements PackageManager {
 	private builtinExtensions: string[];
 	private globalNpmRoot: string | undefined;
 	private globalNpmRootCommandKey: string | undefined;
+	private verifiedBunCommand: string | undefined;
 	private progressCallback: ProgressCallback | undefined;
 	private commandOutput: PackageCommandOutput;
 
@@ -1518,7 +1517,7 @@ export class DefaultPackageManager implements PackageManager {
 				) {
 					// Temporary (-e) sources have no `pi update` path, so refresh unpinned ones on load like
 					// temporary git sources. Like `pi update`, install `name@latest` for unversioned specs because a bare
-					// `npm install name` keeps the range already saved in the temporary package.json.
+					// `bun install name` keeps the range already saved in the temporary package.json.
 					const spec = parsed.version ? parsed.spec : `${parsed.name}@latest`;
 					try {
 						await this.installNpm({ ...parsed, spec }, resolvedScope, true);
@@ -1562,8 +1561,7 @@ export class DefaultPackageManager implements PackageManager {
 		const identity = this.getPackageIdentity(pkg.source, scope);
 		const userEntry = sources.find(
 			(entry) =>
-				entry.scope === "user" &&
-				this.getPackageIdentity(this.getPackageSourceString(entry.pkg), "user") === identity,
+				entry.scope === "user" && this.getPackageIdentity(this.getPackageSourceString(entry.pkg), "user") === identity,
 		);
 		return userEntry ? { source: this.getPackageSourceString(userEntry.pkg), scope: "user" } : undefined;
 	}
@@ -1754,14 +1752,14 @@ export class DefaultPackageManager implements PackageManager {
 	}
 
 	private async getLatestNpmVersion(packageSpec: string, range?: string): Promise<string> {
-		const npmCommand = this.getNpmCommand();
+		this.verifyBunVersion();
 		const stdout = await this.runCommandCapture(
-			npmCommand.command,
-			[...npmCommand.args, "view", packageSpec, "version", "--json"],
+			this.getBunCommand(),
+			["info", packageSpec, range ? "versions" : "version", "--json"],
 			{ cwd: this.cwd, timeoutMs: NETWORK_TIMEOUT_MS },
 		);
 		const raw = stdout.trim();
-		if (!raw) throw new Error("Empty response from npm view");
+		if (!raw) throw new Error("Empty response from bun info");
 		const parsed = JSON.parse(raw) as unknown;
 		if (typeof parsed === "string") {
 			return parsed;
@@ -1771,7 +1769,7 @@ export class DefaultPackageManager implements PackageManager {
 			const latest = range ? maxSatisfying(versions, range) : [...versions].sort(rcompare)[0];
 			if (latest) return latest;
 		}
-		throw new Error("Unexpected response from npm view");
+		throw new Error("Unexpected response from bun info");
 	}
 
 	private async gitHasAvailableUpdate(installedPath: string): Promise<boolean> {
@@ -1832,13 +1830,7 @@ export class DefaultPackageManager implements PackageManager {
 			return {
 				ref: "@{upstream}",
 				head,
-				fetchArgs: [
-					"fetch",
-					"--prune",
-					"--no-tags",
-					"origin",
-					`+refs/heads/${branch}:refs/remotes/origin/${branch}`,
-				],
+				fetchArgs: ["fetch", "--prune", "--no-tags", "origin", `+refs/heads/${branch}:refs/remotes/origin/${branch}`],
 			};
 		} catch {
 			await this.runCommand("git", ["remote", "set-head", "origin", "-a"], { cwd: installedPath }).catch(() => {});
@@ -1855,13 +1847,7 @@ export class DefaultPackageManager implements PackageManager {
 				return {
 					ref: "origin/HEAD",
 					head,
-					fetchArgs: [
-						"fetch",
-						"--prune",
-						"--no-tags",
-						"origin",
-						`+refs/heads/${branch}:refs/remotes/origin/${branch}`,
-					],
+					fetchArgs: ["fetch", "--prune", "--no-tags", "origin", `+refs/heads/${branch}:refs/remotes/origin/${branch}`],
 				};
 			}
 			return {
@@ -1989,94 +1975,38 @@ export class DefaultPackageManager implements PackageManager {
 		}
 	}
 
-	private getNpmCommand(): { command: string; args: string[] } {
-		const configuredCommand = this.settingsManager.getNpmCommand();
-		if (!configuredCommand || configuredCommand.length === 0) {
-			return { command: "npm", args: [] };
-		}
-		const [command, ...args] = configuredCommand;
-		if (!command) {
-			throw new Error("Invalid npmCommand: first array entry must be a non-empty command");
-		}
-		return { command, args };
+	private getBunCommand(): string {
+		return process.env.BUN_BIN?.trim() || "bun";
 	}
 
-	private getPackageManagerName(): string {
-		const npmCommand = this.getNpmCommand();
-		const normalizeCommandName = (command: string): string => basename(command).replace(/\.(cmd|exe)$/i, "");
-		const supportedPackageManagers = new Set(["npm", "pnpm", "bun"]);
-		const directCommand = normalizeCommandName(npmCommand.command);
-		const separatorIndex = npmCommand.args.lastIndexOf("--");
-		if (separatorIndex >= 0) {
-			const wrappedCommand = npmCommand.args[separatorIndex + 1];
-			return wrappedCommand ? normalizeCommandName(wrappedCommand) : directCommand;
+	private verifyBunVersion(): void {
+		const command = this.getBunCommand();
+		if (this.verifiedBunCommand === command) return;
+		const version = this.runCommandSync(command, ["--version"]).trim();
+		if (version !== "1.5.0") {
+			throw new Error(`Bun 1.5.0 is required for package operations; ${command} is ${version || "unknown"}`);
 		}
-		if (supportedPackageManagers.has(directCommand)) return directCommand;
-
-		const wrappedPackageManagers = [
-			...new Set(
-				npmCommand.args.map(normalizeCommandName).filter((command) => supportedPackageManagers.has(command)),
-			),
-		];
-		if (wrappedPackageManagers.length > 1) {
-			throw new Error(`Ambiguous npmCommand package managers: ${wrappedPackageManagers.join(", ")}`);
-		}
-		return wrappedPackageManagers[0] ?? directCommand;
+		this.verifiedBunCommand = command;
 	}
 
 	private async runNpmCommand(args: string[], options?: { cwd?: string }): Promise<void> {
-		const npmCommand = this.getNpmCommand();
-		await this.runCommand(npmCommand.command, [...npmCommand.args, ...args], options);
+		this.verifyBunVersion();
+		await this.runCommand(this.getBunCommand(), args, options);
 	}
 
 	private getGitDependencyInstallArgs(): string[] {
-		switch (this.getPackageManagerName()) {
-			case "bun":
-				return ["install", "--omit=dev", "--omit=peer"];
-			case "pnpm":
-				return [
-					"install",
-					"--prod",
-					"--config.auto-install-peers=false",
-					"--config.strict-peer-dependencies=false",
-					"--config.strict-dep-builds=false",
-				];
-			case "npm":
-				return ["install", "--omit=dev", "--legacy-peer-deps", "--no-audit", "--no-fund"];
-			default:
-				return ["install"];
-		}
+		return ["install", "--production", "--ignore-scripts", "--omit=peer"];
 	}
 
 	private runNpmCommandSync(args: string[]): string {
-		const npmCommand = this.getNpmCommand();
-		return this.runCommandSync(npmCommand.command, [...npmCommand.args, ...args]);
+		this.verifyBunVersion();
+		return this.runCommandSync(this.getBunCommand(), args);
 	}
 
 	private getNpmInstallArgs(specs: string[], root: string): string[] {
-		// npm writes broken nested package-lock.json paths when --prefix goes through a symlink.
 		const installRoot = existsSync(root) ? realpathSync(root) : root;
-		const packageManagerName = this.getPackageManagerName();
-		// Extension packages run inside pi and resolve pi APIs through loader aliases/virtual modules.
-		// Disable peer dependency resolution for managed installs (npm's --legacy-peer-deps, and
-		// equivalent bun/pnpm settings) so package managers do not install or solve host-provided
-		// @earendil-works/pi-* peers. Stale auto-installed pi peers can otherwise block updates.
-		if (packageManagerName === "bun") {
-			return ["install", ...specs, "--cwd", installRoot, "--omit=peer"];
-		}
-		if (packageManagerName === "pnpm") {
-			return [
-				"install",
-				...specs,
-				"--prefix",
-				installRoot,
-				"--config.auto-install-peers=false",
-				"--config.strict-peer-dependencies=false",
-				"--config.strict-dep-builds=false",
-			];
-		}
-		// npm audit fix would run without --legacy-peer-deps and install pi peers, so skip audit advice.
-		return ["install", ...specs, "--prefix", installRoot, "--legacy-peer-deps", "--no-audit", "--no-fund"];
+		// Avoid extension lifecycle scripts and peer installs of host-provided pi packages.
+		return ["install", ...specs, "--cwd", installRoot, "--ignore-scripts", "--exact", "--omit=peer"];
 	}
 
 	private async installNpm(source: NpmSource, scope: SourceScope, temporary: boolean): Promise<void> {
@@ -2090,18 +2020,8 @@ export class DefaultPackageManager implements PackageManager {
 		if (!existsSync(root)) {
 			return;
 		}
-		// npm writes broken nested package-lock.json paths when --prefix goes through a symlink.
 		const installRoot = realpathSync(root);
-		const packageManagerName = this.getPackageManagerName();
-		if (packageManagerName === "bun") {
-			await this.runNpmCommand(["uninstall", source.name, "--cwd", installRoot]);
-			return;
-		}
-		const args = ["uninstall", source.name, "--prefix", installRoot];
-		if (packageManagerName !== "pnpm") {
-			args.push("--legacy-peer-deps", "--no-audit", "--no-fund");
-		}
-		await this.runNpmCommand(args);
+		await this.runNpmCommand(["remove", source.name, "--cwd", installRoot, "--ignore-scripts"]);
 	}
 
 	private async installGit(source: GitSource, scope: SourceScope): Promise<void> {
@@ -2160,11 +2080,7 @@ export class DefaultPackageManager implements PackageManager {
 
 		try {
 			const manifest = JSON.parse(stripBom(readFileSync(packageJsonPath, "utf-8"))) as { dependencies?: unknown };
-			if (
-				!manifest.dependencies ||
-				typeof manifest.dependencies !== "object" ||
-				Array.isArray(manifest.dependencies)
-			) {
+			if (!manifest.dependencies || typeof manifest.dependencies !== "object" || Array.isArray(manifest.dependencies)) {
 				return false;
 			}
 
@@ -2322,59 +2238,37 @@ export class DefaultPackageManager implements PackageManager {
 
 	private getNpmInstallRoot(scope: SourceScope, temporary: boolean): string {
 		if (temporary) {
-			return this.getTemporaryDir("npm");
+			return this.getTemporaryDir("bun");
 		}
 		if (scope === "project") {
 			this.assertProjectTrustedForScope(scope);
-			return join(this.cwd, CONFIG_DIR_NAME, "npm");
+			return join(this.cwd, CONFIG_DIR_NAME, "bun");
 		}
-		return join(this.agentDir, "npm");
+		return join(this.agentDir, "bun");
 	}
 
 	private getGlobalNpmRoot(): string {
-		const npmCommand = this.getNpmCommand();
-		const commandKey = [npmCommand.command, ...npmCommand.args].join("\0");
-		if (this.globalNpmRoot && this.globalNpmRootCommandKey === commandKey) {
-			return this.globalNpmRoot;
-		}
-		if (this.getPackageManagerName() === "bun") {
-			const binDir = this.runNpmCommandSync(["pm", "bin", "-g"]).trim();
-			this.globalNpmRoot = join(dirname(binDir), "install", "global", "node_modules");
-		} else {
-			this.globalNpmRoot = this.runNpmCommandSync(["root", "-g"]).trim();
-		}
-		this.globalNpmRootCommandKey = commandKey;
+		if (this.globalNpmRoot && this.globalNpmRootCommandKey === "bun") return this.globalNpmRoot;
+		const binDir = this.runNpmCommandSync(["pm", "bin", "-g"]).trim();
+		this.globalNpmRoot = join(dirname(binDir), "install", "global", "node_modules");
+		this.globalNpmRootCommandKey = "bun";
 		return this.globalNpmRoot;
-	}
-
-	private getPnpmGlobalPackagePath(packageName: string): string | undefined {
-		if (this.getPackageManagerName() !== "pnpm") {
-			return undefined;
-		}
-
-		const output = this.runNpmCommandSync(["list", "-g", "--depth", "0", "--json"]);
-		const entries = JSON.parse(output) as Array<{ dependencies?: Record<string, { path?: string }> }>;
-		for (const entry of entries) {
-			const path = entry.dependencies?.[packageName]?.path;
-			if (path) return path;
-		}
-		return undefined;
 	}
 
 	private getManagedNpmInstallPath(source: NpmSource, scope: SourceScope): string {
 		if (scope === "temporary") {
-			return join(this.getTemporaryDir("npm"), "node_modules", source.name);
+			return join(this.getTemporaryDir("bun"), "node_modules", source.name);
 		}
 		if (scope === "project") {
 			this.assertProjectTrustedForScope(scope);
-			return join(this.cwd, CONFIG_DIR_NAME, "npm", "node_modules", source.name);
+			return join(this.cwd, CONFIG_DIR_NAME, "bun", "node_modules", source.name);
 		}
-		return join(this.agentDir, "npm", "node_modules", source.name);
+		return join(this.agentDir, "bun", "node_modules", source.name);
 	}
 
 	private getLegacyGlobalNpmInstallPath(source: NpmSource): string | undefined {
 		try {
-			return this.getPnpmGlobalPackagePath(source.name) ?? join(this.getGlobalNpmRoot(), source.name);
+			return join(this.getGlobalNpmRoot(), source.name);
 		} catch {
 			return undefined;
 		}
@@ -2812,13 +2706,7 @@ export class DefaultPackageManager implements PackageManager {
 			userOverrides.prompts,
 			globalBaseDir,
 		);
-		addResources(
-			"themes",
-			collectAutoThemeEntries(userDirs.themes),
-			userMetadata,
-			userOverrides.themes,
-			globalBaseDir,
-		);
+		addResources("themes", collectAutoThemeEntries(userDirs.themes), userMetadata, userOverrides.themes, globalBaseDir);
 	}
 
 	private collectFilesFromPaths(paths: string[], resourceType: ResourceType): string[] {
@@ -2854,7 +2742,7 @@ export class DefaultPackageManager implements PackageManager {
 			case "themes":
 				return accumulator.themes;
 			default:
-				throw new Error(`Unknown resource type: ${resourceType}`);
+				throw new Error("Unknown resource type");
 		}
 	}
 
@@ -2880,9 +2768,7 @@ export class DefaultPackageManager implements PackageManager {
 	}
 
 	private toResolvedPaths(accumulator: ResourceAccumulator): ResolvedPaths {
-		const mapToResolved = (
-			entries: Map<string, { metadata: PathMetadata; enabled: boolean }>,
-		): ResolvedResource[] => {
+		const mapToResolved = (entries: Map<string, { metadata: PathMetadata; enabled: boolean }>): ResolvedResource[] => {
 			const resolved = Array.from(entries.entries()).map(([path, { metadata, enabled }]) => ({
 				path,
 				enabled,

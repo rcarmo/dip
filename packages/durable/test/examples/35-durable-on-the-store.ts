@@ -3,7 +3,7 @@
 // both commit through the store's one commit queue (one seq each), one id allocator numbers them all, and one export
 // carries both.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/35-durable-on-the-store.ts
+//   bun --conditions=source test/examples/35-durable-on-the-store.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

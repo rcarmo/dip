@@ -2,7 +2,7 @@
 // over IPC. The worker gets its start data from its start message and serves it as `SessionInfo` through its core
 // facet (§18); the server routes by address and parses no part.
 // Run from packages/chord (the same file is the worker when its first argument is `worker`):
-//   node --conditions=source --experimental-strip-types test/examples/13-relay.ts
+//   bun --conditions=source test/examples/13-relay.ts
 import { fork } from "node:child_process";
 import type { AddressInfo } from "node:net";
 import process from "node:process";

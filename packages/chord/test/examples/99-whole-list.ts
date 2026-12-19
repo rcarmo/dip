@@ -5,7 +5,7 @@
 // It prints both lists after each step: their first values, a workspace made and one renamed, a note added and one
 // edited, with the frames each change sent.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/99-whole-list.ts
+//   bun --conditions=source test/examples/99-whole-list.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { int, listOf, local, method, obj, ordered, queries, type Static, str } from "../../src/contracts/index.ts";
 import type { Op } from "../../src/delta/index.ts";

@@ -2,7 +2,7 @@
 // drop, index, dropIndex after it). An object whose store holds an older version migrates it when it activates, one
 // version at a time, in chunks of 100 rows; a fresh store gets the newest version directly.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/22-migrations.ts
+//   bun --conditions=source test/examples/22-migrations.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

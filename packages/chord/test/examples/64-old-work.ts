@@ -5,7 +5,7 @@
 // a provider's running call reaches its dependent while both restart, once with the provider's contract raised; a wait
 // that would cycle through its own drain fails at once; and a call still running at `reloadDrainTimeout` is cut.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/64-old-work.ts
+//   bun --conditions=source test/examples/64-old-work.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { evolve, local, method, str } from "../../src/contracts/index.ts";
 import type { ChordError } from "../../src/data/index.ts";

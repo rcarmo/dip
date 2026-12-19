@@ -1,7 +1,7 @@
 // A tool that starts two nested calls without waiting for them and parks until either ends, so the Session holds no
 // process while they run. Each wake adds the ended calls to its checkpoint; the last one collects every result by key.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/42-parallel-children.ts
+//   bun --conditions=source test/examples/42-parallel-children.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { ToolResultMessage } from "@earendil-works/pi-ai";
 import { createModels } from "@earendil-works/pi-ai/models";

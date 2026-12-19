@@ -1,52 +1,20 @@
-node_modules
+node_modules/
 dist/
+release/
+coverage/
 .artifacts/
 *.log
-.DS_Store
 *.tsbuildinfo
-# packages/*/node_modules/
-packages/*/dist/
-packages/*/dist-chrome/
-packages/*/dist-firefox/
-packages/ai/src/providers/data/
-packages/ai/src/providers/.model-generation-*/
 *.cpuprofile
-
-# Environment
+.DS_Store
 .env
-
-# Editor files
 .vscode/
 .zed/
 .idea/
-.claude/
 *.swp
 *.swo
 *~
 
-# Package specific
-.npm/
-coverage/
-.nyc_output/
-.pi_config/
-tui-debug.log
-compaction-results/
-.opencode/
-syntax.jsonl
-out.jsonl
-pi-*.html
-out.html
-packages/coding-agent/binaries/
-packages/env/bin/
-packages/env/daemon/target/
-todo.md
-plans/
-.pi/hf-sessions/
-.pi/hf-sessions-backup/
-.pi/settings.json
-collect.sh
-packages/agent/docs/extensions/pi-server-artifact/index.md
-
-# --- Fork layer: pi-durable-tui early-access releases (see README.md) ---
-release/
-packages/coding-agent/binaries-durable-tui/
+# Generated model data is hydrated only in the temporary build stage.
+packages/ai/src/providers/data/
+packages/ai/src/providers/.model-generation-*/

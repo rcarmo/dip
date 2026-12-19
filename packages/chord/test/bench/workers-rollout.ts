@@ -6,7 +6,7 @@
 // digests): `ready` (every plugin added) and `reloaded` (one changed) without and with what the worker runs, and the
 // `reload` request they answer.
 // Run by hand from packages/chord (not in CI), pinned (the rework runs it through heavy.sh bench):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/workers-rollout.ts
+//   bun --conditions=source --expose-gc test/bench/workers-rollout.ts
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

@@ -6,7 +6,7 @@
 // `load` resolves when each host-lifetime object had its first outcome: live, failed by its own cause, or parked with
 // no blocker here still without one (a wait on another host ends the first pass).
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/32-startup.ts
+//   bun --conditions=source test/examples/32-startup.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { hostKind, int, local, remote, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet } from "../../src/host/index.ts";

@@ -377,7 +377,7 @@ describe("building a facet: the import table", () => {
 			"packages/polls/package.json": JSON.stringify({ dependencies: { "pad-dep": "1.0.0" } }),
 			"packages/polls/server.ts": 'import { pad } from "pad-dep";\nexport default { setup: () => pad };',
 		});
-		// Hoisted to the workspace top, as npm installs it.
+		// Hoisted to the workspace top, as bun installs it.
 		await writePackage(suite, "pad-dep", { "index.js": 'exports.pad = (s) => "hoisted:" + s;' });
 		const { plugin } = await discovered(root, "suite/packages/polls");
 		expect(script(await buildFacet(plugin, "server", NODE, context)).source).toContain('"hoisted:"');

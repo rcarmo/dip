@@ -6,7 +6,7 @@
 // owner's terminal client joins too.
 // Run from packages/chord (`--serve` keeps it running: open the printed URL, and run the terminal with 57-tui's
 // `terminal.ts` and the owner token file):
-//   node --conditions=source --experimental-strip-types test/examples/59-chat/main.ts
+//   bun --conditions=source test/examples/59-chat/main.ts
 import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";

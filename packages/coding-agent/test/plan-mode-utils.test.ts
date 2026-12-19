@@ -61,7 +61,7 @@ describe("isSafeCommand", () => {
 		});
 
 		it("blocks package manager installs", () => {
-			expect(isSafeCommand("npm install lodash")).toBe(false);
+			expect(isSafeCommand("bun install lodash")).toBe(false);
 			expect(isSafeCommand("yarn add react")).toBe(false);
 			expect(isSafeCommand("pip install requests")).toBe(false);
 			expect(isSafeCommand("brew install node")).toBe(false);
@@ -106,7 +106,7 @@ describe("cleanStepText", () => {
 	});
 
 	it("removes markdown code", () => {
-		expect(cleanStepText("run `npm install`")).toBe("Npm install"); // "run" is stripped as action word
+		expect(cleanStepText("run `bun install`")).toBe("Npm install"); // "run" is stripped as action word
 		expect(cleanStepText("check the `config.json` file")).toBe("Config.json file");
 	});
 
@@ -185,7 +185,7 @@ Plan:
 
 	it("keeps steps that start with backticks (code-file steps)", () => {
 		const message = `Plan:
-1. \`npm install\`
+1. \`bun install\`
 2. Run the build process`;
 
 		const items = extractTodoItems(message);

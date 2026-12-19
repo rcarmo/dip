@@ -1,7 +1,7 @@
 // A rollout across the server and its workers (slice 10): an edit of a plugin is built once by the server and rolled
 // out step by step, the server first, then every running worker; each host reports what changed.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/43-rollout/main.ts
+//   bun --conditions=source test/examples/43-rollout/main.ts
 import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

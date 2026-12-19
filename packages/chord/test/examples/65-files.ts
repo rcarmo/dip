@@ -6,7 +6,7 @@
 // `startServer` and `startWorker` load `filesFacet` on their hosts; an app with hosts of its own loads it itself, as
 // here.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/65-files.ts
+//   bun --conditions=source test/examples/65-files.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

@@ -4,7 +4,7 @@
 // provider (`loading`, then a fresh `bound`, applied and acknowledged). Time and heap allocated per step, medians of
 // seven bursts. The same script runs unchanged against a checkout of an earlier commit (a git worktree) for a baseline.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/state-binding.ts
+//   bun --conditions=source --expose-gc test/bench/state-binding.ts
 import { performance } from "node:perf_hooks";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { hostKind, int, local, remote, str } from "../../src/contracts/index.ts";

@@ -17,7 +17,7 @@ Install `@earendil-works/pi-codemode` and `wrangler` in each directory, then sta
 one process:
 
 ```sh
-npx wrangler dev -c agent/wrangler.jsonc -c sandbox/wrangler.jsonc
+bunx wrangler dev -c agent/wrangler.jsonc -c sandbox/wrangler.jsonc
 curl -X POST http://localhost:8787 --data 'const n = await tools.count({ add: 2 }); text("n=" + n); return n'
 ```
 
@@ -26,6 +26,6 @@ curl -X POST http://localhost:8787 --data 'const n = await tools.count({ add: 2 
 Deploy the sandbox first, because the agent's binding refers to it by name:
 
 ```sh
-(cd sandbox && npx wrangler deploy)
-(cd agent && npx wrangler deploy)
+(cd sandbox && bunx wrangler deploy)
+(cd agent && bunx wrangler deploy)
 ```

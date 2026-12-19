@@ -2,7 +2,7 @@
 // before the park reruns the tool, which finds its build again through its own idempotency key; Stop while it is
 // parked runs the tool's `cancel`, which cancels the build.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/40-tool-waits-for-webhook.ts
+//   bun --conditions=source test/examples/40-tool-waits-for-webhook.ts
 
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";

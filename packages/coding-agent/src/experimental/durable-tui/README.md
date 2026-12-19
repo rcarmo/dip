@@ -60,7 +60,7 @@ factory（`pending-namespaces.ts`，非用户扩展，经同一 `extensionFactor
 `/extensions` 维护禁用清单（schema 2，存 `~/.pi/agent/durable-tui-extensions.json`,
 override path: `PI_DURABLE_EXT_CONFIG`）：勾掉的包下次启动不加载，重新开启的包
 追加到运行中的资源加载器并 `/reload` 立即生效（npm 包同样支持，解析到
-`~/.pi/agent/npm/node_modules/<name>` 下 `pi.extensions` 列出的路径）。旧 v1
+`~/.pi/agent/bun/node_modules/<name>` 下 `pi.extensions` 列出的路径）。旧 v1
 允许清单只备份为 `.v1.bak`、不换算禁用项，按全量加载并打一行 stderr 提示。
 禁用某个包不屏蔽其主题。
 
@@ -116,7 +116,7 @@ orphan locks are healed when the factory acquires the lock.
 | `update-check.ts` | fork update check against `@aiwayds/pi-durable-tui` on npm (24h throttle, cache in the agent dir, silent failures) |
 
 Tests: `packages/coding-agent/test/durable-tui-*.test.ts` (vitest).
-Typecheck: 仓库根 `npx tsc --noEmit`。
+Typecheck: 仓库根 `bunx tsc --noEmit`。
 
 ## durable 记录 kind
 

@@ -2,7 +2,7 @@
 // watchable (a state member here) that reads `initial()` while absent. A retirement arrives as `initial()` with
 // `retired: true`, so a watcher can tell "deleted" from "changed back".
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/23-keyed-watches.ts
+//   bun --conditions=source test/examples/23-keyed-watches.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { local, method, obj, str } from "../../src/contracts/index.ts";
 import { defineDocument, type KeyedHandle } from "../../src/documents/index.ts";

@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { setupCli } from "./cli/setup.ts";
 import { main } from "./main.ts";
 

@@ -4,7 +4,7 @@
 // What ends gets the error `forbidden` with reason `revoked` (a UI can say "access revoked"): holders get it in `gone`,
 // running handlers in their aborted context.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/15-revocation.ts
+//   bun --conditions=source test/examples/15-revocation.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, hostKind, method, obj, remote, str } from "../../src/contracts/index.ts";
 import type { ChordError } from "../../src/data/index.ts";

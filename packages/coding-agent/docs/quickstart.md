@@ -19,10 +19,10 @@ powershell -c "irm https://pi.dev/install.ps1 | iex"
 Both installers pin all dependencies and update Pi with `pi update`. Alternatively, install Pi from npm, which does not pin transitive dependencies. This requires Node.js 22.19 or newer:
 
 ```bash
-npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+bun install -g --ignore-scripts @earendil-works/pi-coding-agent
 ```
 
-Pi does not require dependency lifecycle scripts for a normal npm installation.
+Pi does not require dependency lifecycle scripts for a normal bun installation.
 
 With Nix on macOS or Linux, install the latest release from Pi's flake. Nix builds Pi from source:
 

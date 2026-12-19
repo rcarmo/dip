@@ -2,7 +2,7 @@
 // round trips, median µs per request over bursts), and `bytes` throughput for a 100 MiB file (`fileResponse`) against
 // `pipeline` of a read stream.
 // Run by hand from packages/chord (not in CI), pinned:
-//   taskset -c 6 node --conditions=source --experimental-strip-types --expose-gc test/bench/http.ts
+//   taskset -c 6 bun --conditions=source --expose-gc test/bench/http.ts
 import { createReadStream } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { Agent, createServer, request } from "node:http";

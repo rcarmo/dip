@@ -3,7 +3,7 @@
 // compose per set, over N entries). Median µs per operation over bursts, heap allocated per operation, and the
 // registry's compose count per set (the cost guard: one).
 // Run by hand from packages/chord (not in CI), pinned for comparisons:
-//   taskset -c 6 node --conditions=source --experimental-strip-types --expose-gc test/bench/registries.ts
+//   taskset -c 6 bun --conditions=source --expose-gc test/bench/registries.ts
 import { performance } from "node:perf_hooks";
 import { GCProfiler } from "node:v8";
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";

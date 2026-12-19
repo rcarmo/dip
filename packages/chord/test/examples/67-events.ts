@@ -4,7 +4,7 @@
 // kept: the fast client gets every sample; the slow one (its link delivers 100 ms late) fills its event window and the
 // server drops what would wait for it (nothing queues for a slow consumer), while its state still arrives whole.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/67-events.ts
+//   bun --conditions=source test/examples/67-events.ts
 import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { event, hostKind, int, local, num, obj, remote } from "../../src/contracts/index.ts";

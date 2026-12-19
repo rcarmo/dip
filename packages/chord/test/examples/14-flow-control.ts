@@ -4,7 +4,7 @@
 // under the tab's origin and returns each `ack` to the worker that sent the message, so a slow tab folds at the worker,
 // alone. Answers go past the window: a hold's first `bound` never waits for an `ack`.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/14-flow-control.ts
+//   bun --conditions=source test/examples/14-flow-control.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { hostKind, int, local, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

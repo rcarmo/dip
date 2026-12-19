@@ -78,7 +78,7 @@ export class RpcClient {
 
 		this.exitError = null;
 
-		const cliPath = this.options.cliPath ?? "dist/cli.js";
+		const cliPath = this.options.cliPath;
 		const args = ["--mode", "rpc"];
 
 		if (this.options.provider) {
@@ -91,7 +91,10 @@ export class RpcClient {
 			args.push(...this.options.args);
 		}
 
-		const childProcess = spawn("node", [cliPath, ...args], {
+		const runsScript = cliPath !== undefined && /\.(?:[cm]?js|ts)$/.test(cliPath);
+		const command = cliPath !== undefined && !runsScript ? cliPath : process.execPath;
+		const commandArgs = runsScript ? [cliPath!, ...args] : args;
+		const childProcess = spawn(command, commandArgs, {
 			cwd: this.options.cwd,
 			env: { ...process.env, ...this.options.env },
 			stdio: ["pipe", "pipe", "pipe"],

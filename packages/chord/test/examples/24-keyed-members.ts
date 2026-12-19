@@ -2,7 +2,7 @@
 // the same host pins one key with `ref.member.at(key)` in its factory (a watchable, part of its own hydration), or
 // reads and watches any key with `ref.member.get/watch(key, ctx)`. One source per key: consumers share it.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/24-keyed-members.ts
+//   bun --conditions=source test/examples/24-keyed-members.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { keyed, local, method, obj, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

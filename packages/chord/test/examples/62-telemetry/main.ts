@@ -4,7 +4,7 @@
 // commits through a local store object. Each host starts its spans with its own adapter; the carriers on the wire make
 // them one trace. The example prints that trace as the store renders it, and a metric the server recorded.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/62-telemetry/main.ts
+//   bun --conditions=source test/examples/62-telemetry/main.ts
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

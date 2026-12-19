@@ -6,7 +6,7 @@
 // state read without taking the lock; a second process that holds it while this one waits, without polling; that
 // process killed with SIGKILL, and this one taking the lock at once.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/80-process-locks.ts
+//   bun --conditions=source test/examples/80-process-locks.ts
 import { fork } from "node:child_process";
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { processLock, processLockState } from "../../src/node/workers/child.ts";

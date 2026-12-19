@@ -14,7 +14,7 @@
 // - the heap one more list object adds (over `screens - 5` after a warm-up of 5; six GCs 20 ms apart before a reading).
 // Medians (min and max) of 200 rounds after 20 warm ones. Without telemetry. Run through heavy.sh bench, both modes in
 // one run, alternating. Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/ordered-list.ts \
+//   bun --conditions=source --expose-gc test/bench/ordered-list.ts \
 //     ordered|sql|whole|whole-sql [rows] [screens]
 // The whole modes' case: `whole 10000 30` and `whole-sql 10000 30`.
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";

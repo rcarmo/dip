@@ -9,7 +9,7 @@
 // after collections, on a SQLite `:memory:` store. Each case runs in a server process of its own: in one process,
 // what an earlier case left to collect was freed during a later one and counted for it.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/hold-heap.ts
+//   bun --conditions=source --expose-gc test/bench/hold-heap.ts
 import { fork, spawnSync } from "node:child_process";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, bool, hostKind, int, local, method, obj, queries, remote, str } from "../../src/contracts/index.ts";

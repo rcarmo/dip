@@ -1,7 +1,7 @@
 /**
  * Tool output benchmark: drives the real tool task, adaptive progress throttle, and `pi.live` commits.
  *
- *   node --conditions=source --experimental-strip-types --expose-gc test/tool-output-bench.ts
+ *   bun --conditions=source --expose-gc test/tool-output-bench.ts
  *
  * Each scenario runs in its own child process so peak RSS is its own. Rate scenarios write output for a fixed time,
  * then close the Harness mid-round (persistent backends) to measure replay of the round's delta chain on reopen, and

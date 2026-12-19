@@ -2,7 +2,7 @@
 // admission granting it per principal over a shared local store, and the client's replicas following the server's
 // commits.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/08-remote.ts
+//   bun --conditions=source test/examples/08-remote.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, hostKind, int, local, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

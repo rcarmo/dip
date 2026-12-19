@@ -1,6 +1,6 @@
 // Objects on one host: a contract, a facet serving it, references, calls, and how long objects live.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/01-objects.ts
+//   bun --conditions=source test/examples/01-objects.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { int, local, method, obj, str } from "../../src/contracts/index.ts";
 import { isChordError } from "../../src/data/index.ts";

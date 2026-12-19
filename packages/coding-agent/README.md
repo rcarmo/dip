@@ -37,10 +37,10 @@ powershell -c "irm https://pi.dev/install.ps1 | iex"
 The installer pins all dependencies and updates Pi with `pi update`. Alternatively, install directly with npm, which does not pin transitive dependencies:
 
 ```bash
-npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+bun install -g --ignore-scripts @earendil-works/pi-coding-agent
 ```
 
-Pi requires Node.js 22.19 or newer. The macOS, Linux, and Windows installers can install it if needed. Pi does not require dependency lifecycle scripts for a normal npm installation.
+Pi requires Node.js 22.19 or newer. The macOS, Linux, and Windows installers can install it if needed. Pi does not require dependency lifecycle scripts for a normal bun installation.
 
 On macOS and Linux, Nix users can install the latest release with `nix profile add github:earendil-works/pi/stable`. See the [quickstart](docs/quickstart.md#1-install-pi) for updating and pinning releases.
 
@@ -75,7 +75,7 @@ Clone the repository, install its dependencies, and run Pi from source:
 ```bash
 git clone https://github.com/earendil-works/pi
 cd pi
-npm install --ignore-scripts
+bun install --ignore-scripts
 ./pi-test.sh
 ```
 
@@ -84,7 +84,7 @@ npm install --ignore-scripts
 Before submitting changes, run:
 
 ```bash
-npm run check
+bun run check
 ./test.sh
 ```
 

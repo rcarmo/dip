@@ -7,7 +7,7 @@ Pi connects to [Model Context Protocol](https://modelcontextprotocol.io) servers
 Add a local stdio server, check the connection, then start Pi:
 
 ```bash
-pi mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem .
+pi mcp add filesystem -- bunx @modelcontextprotocol/server-filesystem .
 pi mcp list
 pi
 ```

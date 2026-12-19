@@ -2,7 +2,7 @@
 // deflated (level 1) by the server; their bytes on the wire, the deflate at the origin, the inflate at the owner
 // (synchronous `nodeCompression`, asynchronous `DecompressionStream`), and end to end over a memory link.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/compression.ts
+//   bun --conditions=source --expose-gc test/bench/compression.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, hostKind, int, local, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

@@ -4,7 +4,7 @@
 // transaction does not commit): the server's object needs no check of its own against a worker that is gone. What it
 // keeps across runs it tags with `ctx.incarnation` and compares with the incarnation in the workers' state.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/76-worker-reports/main.ts
+//   bun --conditions=source test/examples/76-worker-reports/main.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "../../../src/context/index.ts";
 import { local, map, method, obj, str } from "../../../src/contracts/index.ts";

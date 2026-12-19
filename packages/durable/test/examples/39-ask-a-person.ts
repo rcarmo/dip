@@ -1,7 +1,7 @@
 // A plugin task that asks a person and sleeps until the answer comes or a deadline passes, holding no process
 // meanwhile. The first question is answered; the second expires, and its late answer is refused.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/39-ask-a-person.ts
+//   bun --conditions=source test/examples/39-ask-a-person.ts
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";
 import { obj, str } from "@earendil-works/pi-schema";

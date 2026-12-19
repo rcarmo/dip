@@ -44,7 +44,7 @@ describe("generated configuration schemas", () => {
 		for (const [relativePath, expected] of rendered) {
 			expect(
 				readFileSync(new URL(`../${relativePath}`, import.meta.url), "utf-8"),
-				`${relativePath} is stale; run npm run generate:schemas`,
+				`${relativePath} is stale; run bun run generate:schemas`,
 			).toBe(expected);
 		}
 	});

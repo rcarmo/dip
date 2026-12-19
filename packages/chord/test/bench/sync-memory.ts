@@ -9,7 +9,7 @@
 // needed more than 128 MB would fail, not just report a big number.
 //
 // Run by hand from packages/chord (not in CI; about three minutes):
-//   node --conditions=source --experimental-strip-types test/bench/sync-memory.ts
+//   bun --conditions=source test/bench/sync-memory.ts
 
 import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";

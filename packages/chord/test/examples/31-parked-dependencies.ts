@@ -4,7 +4,7 @@
 // moment its dependency is live. Here a tab's panel needs `Notes` from a server that does not serve it yet; the server
 // restarts with the notes plugin, the tab reconnects, and the panel goes live without anyone asking.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/31-parked-dependencies.ts
+//   bun --conditions=source test/examples/31-parked-dependencies.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, hostKind, int, local, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { isChordError } from "../../src/data/index.ts";

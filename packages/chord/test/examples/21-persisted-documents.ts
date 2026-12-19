@@ -1,7 +1,7 @@
 // Persisted documents: `persist: true` keeps an object's documents in the host's store, so a new host on the same
 // store finds them again; `checkpointWhen` decides when a change is stored as a new base instead of a delta.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/21-persisted-documents.ts
+//   bun --conditions=source test/examples/21-persisted-documents.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

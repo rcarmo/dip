@@ -12,7 +12,7 @@ export default defineConfig({
 		// the gates with nothing wrong).
 		testTimeout: 120_000,
 		hookTimeout: 120_000,
-		// Run in workerd by their own config: `npm run test:workers`.
+		// Run in workerd by their own config: `bun run test:workers`.
 		exclude: [...configDefaults.exclude, "test-workers/**"],
 		// The second prints the waits a failed case was stuck in.
 		setupFiles: ["./test/setup-document-retention.ts", "./test/pending-setup.ts"],

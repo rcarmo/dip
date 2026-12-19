@@ -1,6 +1,6 @@
 // Derives: values computed from documents and from other objects' members, recomputed only when needed.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/03-derives.ts
+//   bun --conditions=source test/examples/03-derives.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, int, local, method, obj, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

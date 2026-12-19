@@ -7,7 +7,7 @@
 // plugin copies a file that imports a package its own `package.json` does not list, the refused plugin imports what a script may not, and the paths plugin
 // uses `__dirname` and `__filename`: they are left out with their build errors.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/37-plugin-imports/main.ts
+//   bun --conditions=source test/examples/37-plugin-imports/main.ts
 import { cp, mkdtemp, readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";

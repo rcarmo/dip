@@ -382,7 +382,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
 			join(installedPath, "package.json"),
 			JSON.stringify({ name: "fake-package", version: installedVersion }),
 		);
-		// `npm view` reports the newer version, but `npm install` succeeds without changing anything.
+		// `npm view` reports the newer version, but `bun install` succeeds without changing anything.
 		const fakeNpmPath = join(tempDir, "fake-stale-npm.cjs");
 		writeFileSync(
 			fakeNpmPath,

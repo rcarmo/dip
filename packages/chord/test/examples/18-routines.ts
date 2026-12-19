@@ -5,7 +5,7 @@
 // periodic task; its ctx is aborted when the object ends, which `sleep` turns into a rejection, so nothing is left
 // running.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/18-routines.ts
+//   bun --conditions=source test/examples/18-routines.ts
 import { BACKGROUND_CONTEXT } from "../../src/context/index.ts";
 import { arr, bool, local, map, method, obj, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

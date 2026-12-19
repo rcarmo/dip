@@ -2,7 +2,7 @@
 // is read (a sidebar holding a store for its methods), and with one read. Holds 2,000 references to one object and
 // divides the heap they add (after two GCs) by their number, on a SQLite `:memory:` store.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/reference-heap.ts
+//   bun --conditions=source --expose-gc test/bench/reference-heap.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { int, local, obj, queries, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet, type Reference } from "../../src/host/index.ts";

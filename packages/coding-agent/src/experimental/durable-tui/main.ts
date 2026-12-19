@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // durable-tui entry: boot the STABLE interactive-mode TUI on the durable
 // Harness through the AgentSession facade (wayfinder tickets 006/009).
 //
@@ -24,11 +24,11 @@
 
 import { realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { setCapabilityOverrides } from "@earendil-works/pi-tui";
 import chalk from "chalk";
 import { parseArgs as parseUpstreamArgs } from "../../cli/args.ts";
-import { VERSION } from "../../config.ts";
+import { getPackageDir, isBunBinary, VERSION } from "../../config.ts";
 import { AgentSessionRuntime, type CreateAgentSessionRuntimeFactory } from "../../core/agent-session-runtime.ts";
 import { takeOverStdout } from "../../core/output-guard.ts";
 import type { FullscreenExitOutput } from "../../core/settings-manager.ts";
@@ -89,7 +89,10 @@ import { checkForDurableTuiUpdate } from "./update-check.ts";
  * working, and the `.js` sibling is what the release archive relies on.
  */
 function resolveSiblingExtension(relativeBase: string): string {
-	return resolveSiblingExtensionPath(relativeBase, import.meta.url);
+	const moduleUrl = isBunBinary
+		? pathToFileURL(join(getPackageDir(), "src", "experimental", "durable-tui", "main.ts"))
+		: import.meta.url;
+	return resolveSiblingExtensionPath(relativeBase, moduleUrl);
 }
 
 /** Inputs main.ts can inject when building the runtime factory (tests use the seam). */
@@ -176,11 +179,7 @@ export function createDurableForkHost(
 			const isActive = (id: string): boolean => entries.some((entry) => String(entry.id) === id);
 			const durable = current.durableEntryIdFor?.(entryId);
 			const directId =
-				durable !== undefined && isActive(String(durable))
-					? String(durable)
-					: isActive(entryId)
-						? entryId
-						: undefined;
+				durable !== undefined && isActive(String(durable)) ? String(durable) : isActive(entryId) ? entryId : undefined;
 			const cutEntry = directId === undefined ? undefined : entries.find((entry) => String(entry.id) === directId);
 			return cutEntry?.kind === "pi.user" ? "before" : "at";
 		},
@@ -275,7 +274,7 @@ function parseArgs(argv: readonly string[]): TuiArgs {
 		list: false,
 	};
 	for (let i = 0; i < argv.length; i++) {
-		const arg = argv[i]!;
+		const arg = argv[i];
 		const value = () => {
 			const next = argv[++i];
 			if (next === undefined) {

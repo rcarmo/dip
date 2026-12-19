@@ -5,7 +5,7 @@
 // came. It prints the list after each step: a first page, a `more`, a search (its first page, though every row was
 // loaded before), a search typed over before it attached (never shown), and back to the start.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/96-ordered-over-input.ts
+//   bun --conditions=source test/examples/96-ordered-over-input.ts
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { listOf, local, method, obj, ordered, type Static, str } from "../../src/contracts/index.ts";
 import { createHost, defineFacet, type FollowObserver } from "../../src/host/index.ts";

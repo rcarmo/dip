@@ -4,7 +4,7 @@
 // mapped forwards and their results back. A job goes from v1 to v2 too: a run started on v1 finishes on its old code,
 // and the new `finish` gets its args and result mapped forwards.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/34-versions.ts
+//   bun --conditions=source test/examples/34-versions.ts
 import { BACKGROUND_CONTEXT, type Context } from "../../src/context/index.ts";
 import { arr, evolve, hostKind, int, local, method, obj, remote, str, unknown } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

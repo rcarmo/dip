@@ -9,7 +9,7 @@
 //   5. 100 ticks, everything and one alternating (all rebuilt).
 // Each case reports its time per object (median of the rounds after the warm-up).
 // Run by hand from packages/chord (not in CI), through heavy.sh bench:
-//   node --conditions=source --experimental-strip-types test/bench/admission-names.ts [N=100] [rounds=60]
+//   bun --conditions=source test/bench/admission-names.ts [N=100] [rounds=60]
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, hostKind, int, local, method, obj, remote, str } from "../../src/contracts/index.ts";
 import { defineDocument } from "../../src/documents/index.ts";

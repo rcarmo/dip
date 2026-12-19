@@ -26,6 +26,9 @@ export const isBunRuntime = !!process.versions.bun;
 
 /** Detect the esbuild-bundled Node.js distribution. */
 declare const PI_BUNDLED_NODE: boolean;
+declare const PI_BUNDLED_AOT: boolean;
+declare const PI_BUNDLED_PACKAGE_NAME: string;
+declare const PI_BUNDLED_VERSION: string;
 export const isBundledNode = typeof PI_BUNDLED_NODE !== "undefined" && PI_BUNDLED_NODE;
 
 // =============================================================================
@@ -423,7 +426,11 @@ export function getPackageDir(): string {
 	}
 
 	if (isBunBinary) {
-		// Bun binary: process.execPath points to the compiled executable
+		// AOT builds preserve the source layout in Bun's virtual filesystem.
+		// Prefer that embedded package when present; older binary releases keep
+		// their assets beside the executable instead.
+		const embeddedPackageDir = findNodePackageDir(__dirname);
+		if (existsSync(join(embeddedPackageDir, "package.json"))) return embeddedPackageDir;
 		return dirname(process.execPath);
 	}
 	return findNodePackageDir(__dirname);
@@ -529,7 +536,11 @@ export function resolveCodemodeWorkerSpecifier(
 	// Bun embeds explicit source entrypoints, but on Windows Bun 1.3 cannot map an absolute
 	// B:\~BUN URL back to one. A relative string with the original source extension works on
 	// every Bun platform.
-	if (runtime === "bun-binary") return "./src/extensions/codemode/worker.ts";
+	if (runtime === "bun-binary") {
+		return typeof PI_BUNDLED_AOT !== "undefined" && PI_BUNDLED_AOT
+			? "./src/extensions/codemode/worker.js"
+			: "./src/extensions/codemode/worker.ts";
+	}
 	if (runtime === "bundled-node") return new URL("./codemode-worker.js", moduleUrl);
 	return undefined;
 }
@@ -600,11 +611,15 @@ try {
 }
 
 const piConfigName: string | undefined = pkg.piConfig?.name;
-export const PACKAGE_NAME: string = pkg.name || "@earendil-works/pi-coding-agent";
+export const PACKAGE_NAME: string =
+	(typeof PI_BUNDLED_PACKAGE_NAME === "undefined" ? undefined : PI_BUNDLED_PACKAGE_NAME) ??
+	pkg.name ??
+	"@earendil-works/pi-coding-agent";
 export const APP_NAME: string = piConfigName || "pi";
 export const APP_TITLE: string = piConfigName ? APP_NAME : "π";
 export const CONFIG_DIR_NAME: string = pkg.piConfig?.configDir || ".pi";
-export const VERSION: string = pkg.version || "0.0.0";
+export const VERSION: string =
+	(typeof PI_BUNDLED_VERSION === "undefined" ? undefined : PI_BUNDLED_VERSION) ?? pkg.version ?? "0.0.0";
 
 // e.g., PI_CODING_AGENT_DIR or TAU_CODING_AGENT_DIR
 export const ENV_AGENT_DIR = `${APP_NAME.toUpperCase()}_CODING_AGENT_DIR`;

@@ -4,7 +4,7 @@
 // what the app serves to its pages (slice 11 ships it); a page evaluates the script with its host packages, as Node
 // does here. A Node builtin is refused in a browser build. The example only reads `plugins/`: no copy.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/39-browser-build/main.ts
+//   bun --conditions=source test/examples/39-browser-build/main.ts
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT } from "../../../src/context/index.ts";
 import { local, str } from "../../../src/contracts/index.ts";

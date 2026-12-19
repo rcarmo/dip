@@ -38,7 +38,7 @@ Applications can use the in-memory reference or provide an adapter for OpenTelem
 ## Installation
 
 ```bash
-npm install @earendil-works/pi-telemetry
+bun install @earendil-works/pi-telemetry
 ```
 
 ## Telemetry Concepts
@@ -596,13 +596,13 @@ From this package directory:
 
 ```bash
 npm test
-npm run build
+bun run build
 ```
 
 Repository-wide type checking, formatting, linting, and smoke checks run with:
 
 ```bash
-npm run check
+bun run check
 ```
 
 ## License

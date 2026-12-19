@@ -6,7 +6,7 @@
 // rollout; a rollout stopping at a step that rejects; a failed plugin staying dirty while the others clear; an edit
 // during a build keeping its mark.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/38-watch-and-rollout/main.ts
+//   bun --conditions=source test/examples/38-watch-and-rollout/main.ts
 import { cp, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";

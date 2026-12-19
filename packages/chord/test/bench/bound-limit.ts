@@ -11,7 +11,7 @@
 //   - the documents engine's page of 100 records and the outbox's read of 100 commits.
 // Each case: 500 warm runs, then 7 bursts of 1,000; the median of the bursts' µs per run (min and max beside it).
 // Run by hand from packages/chord (not in CI), through heavy.sh bench:
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/bound-limit.ts
+//   bun --conditions=source --expose-gc test/bench/bound-limit.ts
 import { performance } from "node:perf_hooks";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { bool, int, str } from "../../src/contracts/index.ts";

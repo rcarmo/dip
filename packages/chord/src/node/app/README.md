@@ -274,7 +274,7 @@ exception. By content: it names a recorded file whose bytes differ from the byte
 that is gone, and a source file (`.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.json`, `.css`) new in
 one of `base`'s directories (one the start's inventory lacks: a base bundle that read it does not make it known), and no
 longer once the files are back to those bytes (a formatter rewriting a file unchanged, a branch switched and back, an
-`npm run build` leave no mark). The list is kept from the comparisons, so following the marks reads nothing. The
+`bun run build` leave no mark). The list is kept from the comparisons, so following the marks reads nothing. The
 exception, per timestamp: a scanned file of the server's own code whose mtime or ctime (either one) falls after the
 process started (`performance.timeOrigin`) and not later than the scan's time plus 5 s is recorded as differing whatever
 its bytes, and stays named in `base` until the next restart, even when its bytes are restored. Node may have loaded

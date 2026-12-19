@@ -3,7 +3,7 @@
 // `fit-images` extension fits a screenshot a tool returns before its result is committed. The model takes images up to
 // 1000 pixels wide here.
 // Run from packages/durable:
-//   node --conditions=source --experimental-strip-types test/examples/47-fit-images.ts
+//   bun --conditions=source test/examples/47-fit-images.ts
 import { deflateSync } from "node:zlib";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { ImageContent, ToolResultMessage, UserMessage } from "@earendil-works/pi-ai";

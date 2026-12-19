@@ -8,7 +8,7 @@
 // 4. a bootstrap from an archive for a session whose outbox was turned on late; 5. "continue on Radius" and the epoch
 // fence (the split), then the same without the fence (silent divergence); 6. back to the laptop with a pull.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/60-session-sync/main.ts
+//   bun --conditions=source test/examples/60-session-sync/main.ts
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

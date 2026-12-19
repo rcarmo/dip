@@ -3,7 +3,7 @@
 // live and ended per get: its attempt's declarations). Median µs per operation over bursts, and heap allocated per
 // operation (growth plus what the collections during the burst freed). Runs on HEAD as it is (copy it there).
 // Run by hand from packages/chord (not in CI), pinned for comparisons:
-//   taskset -c 6 node --conditions=source --experimental-strip-types --expose-gc test/bench/calls.ts
+//   taskset -c 6 bun --conditions=source --expose-gc test/bench/calls.ts
 import { performance } from "node:perf_hooks";
 import { GCProfiler } from "node:v8";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";

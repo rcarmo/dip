@@ -101,13 +101,13 @@ on all three install paths.**
    (`node_modules/@earendil-works/chord` / `pi-durable` with `"resolved": "packages/..."`
    link form; zero `registry.npmjs.org/@earendil-works/chord|pi-durable` URLs in the lock).
    `npm ci` installs the lock verbatim → workspace 1.5.0, always.
-2. **Plain `npm install` path:** resolution only consults the registry for packages *declared*
+2. **Plain `bun install` path:** resolution only consults the registry for packages *declared*
    with a range. No non-workspace declaration exists (§1.2); workspace members always win when
    versions satisfy, and the pins are exact matches. Nothing can float to 1.5.2.
 3. **User path:** users install the self-contained release archive (or clone + `npm ci` +
    build). The archive inlines the entire pi family — see §4; no user-side npm resolution of
    pi-durable/chord occurs at all.
-4. `pnpm install` is not a real path here (no `pnpm-workspace.yaml`; `pnpm` in root
+4. `pbun install` is not a real path here (no `pnpm-workspace.yaml`; `pnpm` in root
    `devDependencies` is upstream tooling). Even if run, pnpm links workspace members the same
    way; versions come from `packages/*/package.json`, i.e. 1.5.0.
 
@@ -205,7 +205,7 @@ optimization for `subagent.ts:42` only).
   pi-coding-agent latest=1.5.2, chord exports map); `npm pack @earendil-works/chord@1.5.2`
   into `/tmp/verify-chord/` (tarball grep + probe compiles);
   `gh api repos/earendil-works/pi/contents/.../live.ts?ref=main`.
-- One compile of the repo itself: `npx tsc -p packages/coding-agent/tsconfig.build.durable.json
+- One compile of the repo itself: `bunx tsc -p packages/coding-agent/tsconfig.build.durable.json
   --noEmit --incremental false` → exit 0 (no writes).
 - Filesystem writes: this document, and `git mv` of the two companion docs into
   `docs/research/` (placement correction per AGENTS.md:147). No code, no commit, no publish.

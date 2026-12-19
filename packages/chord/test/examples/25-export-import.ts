@@ -2,7 +2,7 @@
 // and versions, the live documents), holding the commit queue while it runs; `encodeJsonl` turns them into JSONL.
 // `importStore` checks an archive part by part and makes a new store from it in one backend transaction.
 // Run from packages/chord:
-//   node --conditions=source --experimental-strip-types test/examples/25-export-import.ts
+//   bun --conditions=source test/examples/25-export-import.ts
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";

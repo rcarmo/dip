@@ -3,7 +3,7 @@
 // document and creates it again in one transaction, so every step carries the `retired` flag through the diamond.
 // Median and p95 per step over several bursts. The flag reaches each derive once per retirement, not once per path.
 // Run by hand from packages/chord (not in CI):
-//   node --conditions=source --experimental-strip-types --expose-gc test/bench/derives.ts
+//   bun --conditions=source --expose-gc test/bench/derives.ts
 import { performance } from "node:perf_hooks";
 import { BACKGROUND_CONTEXT as context } from "../../src/context/index.ts";
 import { arr, int, local, method, obj, str } from "../../src/contracts/index.ts";

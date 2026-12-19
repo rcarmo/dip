@@ -27,7 +27,7 @@ async function fakeNpm(dir: string, code: number, delayMs = 0): Promise<readonly
 }
 
 describe("installDependencies", () => {
-	it("runs npm install without dev dependencies, peers, scripts, audit or funding, in the plugin's real directory", async () => {
+	it("runs bun install without dev dependencies, peers, scripts, audit or funding, in the plugin's real directory", async () => {
 		const tools = await tempRoot();
 		const elsewhere = await tempRoot();
 		const root = await tempRoot();
@@ -377,7 +377,7 @@ describe("installPlugin (slice 12 §5)", () => {
 		expect(await readdir(join(root, "hello"))).toContain("package.json");
 	});
 
-	it("removes the scope directory it made when a scoped npm install fails (Opus L2)", async () => {
+	it("removes the scope directory it made when a scoped bun install fails (Opus L2)", async () => {
 		const root = await tempRoot();
 		const tools = await tempRoot();
 		expect(
