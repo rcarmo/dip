@@ -24,12 +24,10 @@ import {
 	deleteAllKittyPlacements,
 	deleteKittyImage,
 	getCapabilities,
+	getImageLineExtent,
 	getKittyImagePlacement,
-	getKittyImagePlacementRows,
 	type ImageProtocol,
 	isImageLine,
-	setCapabilities,
-	type TerminalCapabilities,
 } from "./terminal-image.ts";
 import {
 	type Component,
@@ -223,7 +221,6 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 	private readonly flashes: AltScreenFlashContainer;
 	private altScreenActive = false;
 	private imageProtocol: ImageProtocol = null;
-	private savedCapabilities?: TerminalCapabilities;
 	private readonly uploadedKittyImages = new Map<number, CachedKittyImage>();
 	private selectionAnchor?: SelectionPoint;
 	private selectionFocus?: SelectionPoint;
@@ -363,11 +360,6 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 		const capabilities = getCapabilities();
 		this.imageProtocol = capabilities.images;
 		this.uploadedKittyImages.clear();
-		if (capabilities.images === "iterm2") {
-			this.savedCapabilities = capabilities;
-			setCapabilities({ ...capabilities, images: null });
-			this.invalidate();
-		}
 		this.lastDocument = [];
 		this.selectionAnchor = undefined;
 		this.selectionFocus = undefined;
@@ -430,10 +422,6 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 			}
 			buffer += `\x1b[0m${ENABLE_AUTOWRAP}\r\n\x1b[?25h${END_SYNCHRONIZED_OUTPUT}`;
 			this.terminal.write(buffer);
-		}
-		if (this.savedCapabilities) {
-			setCapabilities(this.savedCapabilities);
-			this.savedCapabilities = undefined;
 		}
 	}
 
@@ -657,8 +645,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 				const baseIndex = exactIndex >= 0 ? exactIndex : Math.min(search.selectedIndex, matches.length - 1);
 				selectedIndex = baseIndex < 0 ? matches.length - 1 : (baseIndex - 1 + matches.length) % matches.length;
 			} else {
-				selectedIndex =
-					exactIndex >= 0 ? exactIndex : Math.min(Math.max(0, search.selectedIndex), matches.length - 1);
+				selectedIndex = exactIndex >= 0 ? exactIndex : Math.min(Math.max(0, search.selectedIndex), matches.length - 1);
 			}
 		}
 
@@ -1071,12 +1058,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 		for (const scrollView of getScrollViewsAt(this.currentLayout, x, y)) {
 			const box = getScrollViewBox(this.currentLayout, scrollView);
 			const geometry = box ? getScrollbarGeometry(box, includeHiddenAuto) : undefined;
-			if (
-				geometry &&
-				x === geometry.column &&
-				y >= geometry.trackTop &&
-				y < geometry.trackTop + geometry.trackHeight
-			) {
+			if (geometry && x === geometry.column && y >= geometry.trackTop && y < geometry.trackTop + geometry.trackHeight) {
 				return { scrollView, geometry };
 			}
 		}
@@ -1116,17 +1098,10 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 				this.stopScrollbarDrag();
 				return true;
 			}
-			const box = this.currentLayout
-				? getScrollViewBox(this.currentLayout, this.scrollbarDrag.scrollView)
-				: undefined;
+			const box = this.currentLayout ? getScrollViewBox(this.currentLayout, this.scrollbarDrag.scrollView) : undefined;
 			const geometry = box ? getScrollbarGeometry(box) : undefined;
 			if (geometry) {
-				this.scrollScrollbarToPointer(
-					this.scrollbarDrag.scrollView,
-					geometry,
-					event.y,
-					this.scrollbarDrag.grabOffset,
-				);
+				this.scrollScrollbarToPointer(this.scrollbarDrag.scrollView, geometry, event.y, this.scrollbarDrag.grabOffset);
 			}
 			return true;
 		}
@@ -1208,9 +1183,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 			segments.push({ start, end, selectable: segment.isWordLike === true || joiner, joiner });
 			start = end;
 		}
-		const clickedSegmentIndex = segments.findIndex(
-			(segment) => point.col >= segment.start && point.col < segment.end,
-		);
+		const clickedSegmentIndex = segments.findIndex((segment) => point.col >= segment.start && point.col < segment.end);
 		if (clickedSegmentIndex < 0) return undefined;
 
 		const canJoin = (
@@ -1403,9 +1376,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 		this.stopSelectionAutoScroll();
 		this.selectionPressActive = true;
 		const scrollView =
-			!this.hasOverlay() && this.currentLayout
-				? getScrollViewsAt(this.currentLayout, event.x, event.y)[0]
-				: undefined;
+			!this.hasOverlay() && this.currentLayout ? getScrollViewsAt(this.currentLayout, event.x, event.y)[0] : undefined;
 		const anchor = this.getSelectionPoint(event, scrollView);
 		const word = this.getWordSelection(anchor);
 		const clickCount = this.getClickCount(anchor, word);
@@ -1430,10 +1401,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 		const anchorBeforeFocus =
 			this.selectionAnchor.row < this.selectionFocus.row ||
 			(this.selectionAnchor.row === this.selectionFocus.row && this.selectionAnchor.col < this.selectionFocus.col);
-		if (
-			this.selectionAnchor.row === this.selectionFocus.row &&
-			this.selectionAnchor.col === this.selectionFocus.col
-		) {
+		if (this.selectionAnchor.row === this.selectionFocus.row && this.selectionAnchor.col === this.selectionFocus.col) {
 			return undefined;
 		}
 		return anchorBeforeFocus
@@ -1737,12 +1705,14 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
 		);
 		const imageCellsNeedRedraw =
 			!imageAnchorsNeedRedraw &&
-			this.imageProtocol === "kitty" &&
+			this.imageProtocol !== null &&
 			changedRows.some(Boolean) &&
 			screen.some((line, row) => {
-				const placementRows = getKittyImagePlacementRows(line);
-				if (placementRows === undefined) return false;
-				for (let coveredRow = row; coveredRow < row + placementRows; coveredRow++) {
+				const extent = getImageLineExtent(line);
+				if (extent === undefined) return false;
+				const firstRow = Math.max(0, row + extent.firstRow);
+				const lastRow = Math.min(screen.length - 1, row + extent.lastRow);
+				for (let coveredRow = firstRow; coveredRow <= lastRow; coveredRow++) {
 					if (changedRows[coveredRow]) return true;
 				}
 				return false;

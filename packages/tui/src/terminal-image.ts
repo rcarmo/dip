@@ -68,24 +68,27 @@ function probeTmuxHyperlinks(): boolean {
 	}
 }
 
-function detectCapabilitiesFromEnvironment(tmuxForwardsHyperlink: () => boolean): TerminalCapabilities {
+function detectCapabilitiesFromEnvironment(
+	term: string,
+	multiplexer: "tmux" | "screen" | undefined,
+	tmuxForwardsHyperlink: () => boolean,
+): TerminalCapabilities {
 	const termProgram = process.env.TERM_PROGRAM?.toLowerCase() || "";
 	const terminalEmulator = process.env.TERMINAL_EMULATOR?.toLowerCase() || "";
-	const term = process.env.TERM?.toLowerCase() || "";
 	const colorTerm = process.env.COLORTERM?.toLowerCase() || "";
 	const hasTrueColorHint = colorTerm === "truecolor" || colorTerm === "24bit" || term.endsWith("-direct");
 	const isWindowsConsole = process.platform === "win32";
 
 	// Emit OSC 8 hyperlinks only when tmux confirms it forwards.
 	// Image protocols are unreliable under tmux, so leave `images: null`.
-	if (process.env.TMUX || term.startsWith("tmux")) {
+	if (multiplexer === "tmux") {
 		return { images: null, trueColor: hasTrueColorHint, hyperlinks: tmuxForwardsHyperlink() };
 	}
 
 	// screen does not forward OSC 8 hyperlinks, so keep them off there. It also drops 24-bit color
 	// unless its `truecolor` option is on, which an inherited COLORTERM cannot tell. PI_TRUE_COLOR=1
 	// or the terminal.trueColor setting opts in.
-	if (term.startsWith("screen")) {
+	if (multiplexer === "screen") {
 		return { images: null, trueColor: term.endsWith("-direct"), hyperlinks: false };
 	}
 
@@ -161,21 +164,31 @@ function parseBooleanCapabilityOverride(value: string | undefined): boolean | un
 }
 
 export function detectCapabilities(tmuxForwardsHyperlink: () => boolean = probeTmuxHyperlinks): TerminalCapabilities {
+	const term = process.env.TERM?.toLowerCase() || "";
+	const multiplexer =
+		process.env.TMUX || term.startsWith("tmux") ? "tmux" : term.startsWith("screen") ? "screen" : undefined;
 	const hyperlinks = parseBooleanCapabilityOverride(process.env.PI_HYPERLINKS);
 	const detected = detectCapabilitiesFromEnvironment(
+		term,
+		multiplexer,
 		hyperlinks === undefined ? tmuxForwardsHyperlink : () => hyperlinks,
 	);
 	const imageProtocol = process.env.PI_IMAGE_PROTOCOL?.toLowerCase();
+	// Embedded terminals such as PiClaw may advertise images without identifying as iTerm2 or Kitty.
+	// Do not trust this inherited hint through a multiplexer unless PI_IMAGE_PROTOCOL is set explicitly.
+	const imageHint = multiplexer ? undefined : process.env.TERM_INLINE_IMAGE_PROTOCOL?.toLowerCase();
 	const images =
 		imageProtocol === "kitty" || imageProtocol === "iterm2"
 			? imageProtocol
 			: imageProtocol === "none" || imageProtocol === "0"
 				? null
-				: undefined;
+				: imageHint === "kitty" || imageHint === "iterm2"
+					? imageHint
+					: detected.images;
 	const trueColor = parseBooleanCapabilityOverride(process.env.PI_TRUE_COLOR);
 	return {
 		...detected,
-		...(images !== undefined ? { images } : {}),
+		images,
 		...(trueColor !== undefined ? { trueColor } : {}),
 		...(hyperlinks !== undefined ? { hyperlinks } : {}),
 	};

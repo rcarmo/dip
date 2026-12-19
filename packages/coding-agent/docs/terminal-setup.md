@@ -6,16 +6,16 @@ Pi uses extended-key protocols so terminals can distinguish combinations such as
 
 ## Troubleshooting
 
-| Symptom | Start here |
-|---|---|
-| `Shift+Enter` submits instead of inserting a line | Your terminal's section below; for tmux, see [Run Pi in tmux](tmux.md) |
-| `Alt+Enter` does not queue a follow-up | [WezTerm](#wezterm), [Alacritty](#alacritty), or [Windows Terminal](#windows-terminal) |
-| Fullscreen scrolling is unusually slow | [iTerm2](#iterm2) |
-| Links work but show no hover preview | [Ghostty](#ghostty) |
-| Inline images or colors are not detected | [Override detected capabilities](#override-detected-capabilities) |
-| An IME candidate window appears in the wrong place | [WezTerm](#wezterm) or [IntelliJ IDEA](#intellij-idea-integrated-terminal) |
-| Modified keys fail only inside tmux | [Run Pi in tmux](tmux.md) |
-| After Pi exits, moving the mouse or typing puts text such as `[<35;12;5M` or `[;;;129:3u` into the shell prompt | [Recover the terminal after Pi was killed](#recover-the-terminal-after-pi-was-killed) |
+| Symptom                                                                                                         | Start here                                                                             |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Shift+Enter` submits instead of inserting a line                                                               | Your terminal's section below; for tmux, see [Run Pi in tmux](tmux.md)                 |
+| `Alt+Enter` does not queue a follow-up                                                                          | [WezTerm](#wezterm), [Alacritty](#alacritty), or [Windows Terminal](#windows-terminal) |
+| Fullscreen scrolling is unusually slow                                                                          | [iTerm2](#iterm2)                                                                      |
+| Links work but show no hover preview                                                                            | [Ghostty](#ghostty)                                                                    |
+| Inline images or colors are not detected                                                                        | [Override detected capabilities](#override-detected-capabilities)                      |
+| An IME candidate window appears in the wrong place                                                              | [WezTerm](#wezterm) or [IntelliJ IDEA](#intellij-idea-integrated-terminal)             |
+| Modified keys fail only inside tmux                                                                             | [Run Pi in tmux](tmux.md)                                                              |
+| After Pi exits, moving the mouse or typing puts text such as `[<35;12;5M` or `[;;;129:3u` into the shell prompt | [Recover the terminal after Pi was killed](#recover-the-terminal-after-pi-was-killed)  |
 
 Use `/hotkeys` to inspect Pi's active shortcuts. See [Keybindings](keybindings.md) to change them.
 
@@ -137,10 +137,10 @@ For an older version, add a `Shift+Enter` terminal binding to `keybindings.json`
 
 ```json
 {
-  "key": "shift+enter",
-  "command": "workbench.action.terminal.sendSequence",
-  "args": { "text": "\u001b[13;2u" },
-  "when": "terminalFocus"
+	"key": "shift+enter",
+	"command": "workbench.action.terminal.sendSequence",
+	"args": { "text": "\u001b[13;2u" },
+	"when": "terminalFocus"
 }
 ```
 
@@ -156,12 +156,12 @@ Add these bindings to Zed's `keymap.json`:
 
 ```json
 {
-  "context": "Terminal",
-  "bindings": {
-    "shift-enter": ["terminal::SendText", "\u001b[13;2u"],
-    "ctrl--": ["terminal::SendText", "\u001b[45;5u"],
-    "ctrl-alt-]": ["terminal::SendText", "\u001b[93;7u"]
-  }
+	"context": "Terminal",
+	"bindings": {
+		"shift-enter": ["terminal::SendText", "\u001b[13;2u"],
+		"ctrl--": ["terminal::SendText", "\u001b[45;5u"],
+		"ctrl-alt-]": ["terminal::SendText", "\u001b[93;7u"]
+	}
 }
 ```
 
@@ -177,8 +177,8 @@ Open Windows Terminal's `settings.json` with `Ctrl+Shift+,` or **Settings > Open
 
 ```json
 {
-  "command": { "action": "sendInput", "input": "\u001b[13;2u" },
-  "keys": "shift+enter"
+	"command": { "action": "sendInput", "input": "\u001b[13;2u" },
+	"keys": "shift+enter"
 }
 ```
 
@@ -211,13 +211,14 @@ pi
 
 Pi automatically detects OSC 8 hyperlinks, inline image protocols, and truecolor support. A terminal proxy or multiplexer can make that detection inaccurate.
 
-| Capability | Environment variable | Setting |
-|---|---|---|
-| Hyperlinks | `PI_HYPERLINKS=1\|0\|auto` | `terminal.hyperlinks: true\|false\|"auto"` |
+| Capability    | Environment variable                          | Setting                                             |
+| ------------- | --------------------------------------------- | --------------------------------------------------- |
+| Hyperlinks    | `PI_HYPERLINKS=1\|0\|auto`                    | `terminal.hyperlinks: true\|false\|"auto"`          |
 | Inline images | `PI_IMAGE_PROTOCOL=kitty\|iterm2\|none\|auto` | `terminal.images: "kitty"\|"iterm2"\|false\|"auto"` |
-| Truecolor | `PI_TRUE_COLOR=1\|0\|auto` | `terminal.trueColor: true\|false\|"auto"` |
+| Truecolor     | `PI_TRUE_COLOR=1\|0\|auto`                    | `terminal.trueColor: true\|false\|"auto"`           |
 
 Settings take precedence over environment variables. An unset value or `auto` preserves automatic detection.
+Outside tmux and screen, Pi also honors `TERM_INLINE_IMAGE_PROTOCOL=kitty` or `iterm2` as a detection hint. PiClaw's embedded terminal supplies this hint; other capability detection is unchanged.
 
 GNU screen forwards truecolor only with `truecolor on` in `~/.screenrc` (screen 4.7 or later), so Pi uses 256 colors when `TERM` starts with `screen`. If you enabled it, set `PI_TRUE_COLOR=1`.
 
@@ -251,13 +252,13 @@ If you cannot type in the pane, start Pi in another tab and ask it: "Reset my ot
 
 Pi reports its state with the [Program Status Protocol (OSC 7501)](https://www.superlogical.com/rex/docs/build/program-status), so terminals and agent dashboards can show whether it is working, waiting for you, done, or failed:
 
-| State | When |
-|---|---|
-| `working` | An agent run or compaction is in progress. The message is the session name. |
-| `blocked` | An extension dialog or login waits for you. The message is the dialog title. |
-| `done` | A run finished. The message is the session name. |
-| `error` | A run ended with an error that is not retried. The message is the first line of the error. |
-| `idle` | Pi started, or you cancelled the run. |
+| State     | When                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `working` | An agent run or compaction is in progress. The message is the session name.                |
+| `blocked` | An extension dialog or login waits for you. The message is the dialog title.               |
+| `done`    | A run finished. The message is the session name.                                           |
+| `error`   | A run ended with an error that is not retried. The message is the first line of the error. |
+| `idle`    | Pi started, or you cancelled the run.                                                      |
 
 Reports never contain prompts or model output. Pi sends them only after the terminal answers the protocol's support query; tmux and screen do not forward them. Set `PI_PROGRAM_STATUS=1` to send reports without asking, or `PI_PROGRAM_STATUS=0` to turn them off.
 

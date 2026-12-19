@@ -836,12 +836,8 @@ describe("TuiAltScreen", () => {
 		terminal.sendInput("needle");
 		await terminal.waitForRender();
 
-		assert.ok(
-			terminal.events.some((event) => event.type === "write" && event.data.includes("\x1b[42mneedle\x1b[49m")),
-		);
-		assert.ok(
-			terminal.events.some((event) => event.type === "write" && event.data.includes("\x1b[41mneedle\x1b[49m")),
-		);
+		assert.ok(terminal.events.some((event) => event.type === "write" && event.data.includes("\x1b[42mneedle\x1b[49m")));
+		assert.ok(terminal.events.some((event) => event.type === "write" && event.data.includes("\x1b[41mneedle\x1b[49m")));
 		tui.stop();
 	});
 
@@ -1099,7 +1095,7 @@ describe("TuiAltScreen", () => {
 		tui.stop();
 	});
 
-	it("does not emit Kitty graphics commands or OSC 133 zones in iTerm2", async () => {
+	it("renders iTerm2 images without emitting Kitty graphics commands or OSC 133 zones", async () => {
 		setCapabilities({ images: "iterm2", trueColor: true, hyperlinks: true });
 		try {
 			const terminal = new RecordingTerminal(20, 3);
@@ -1122,8 +1118,8 @@ describe("TuiAltScreen", () => {
 			tui.stop();
 			assert.ok(terminal.events.every((event) => event.type !== "write" || !event.data.includes("\x1b_G")));
 			assert.ok(terminal.events.every((event) => event.type !== "write" || !event.data.includes("\x1b]133;")));
-			assert.ok(terminal.events.every((event) => event.type !== "write" || !event.data.includes("\x1b]1337;File=")));
-			assert.ok(terminal.events.some((event) => event.type === "write" && event.data.includes("[Image:")));
+			assert.ok(terminal.events.some((event) => event.type === "write" && event.data.includes("\x1b]1337;File=")));
+			assert.ok(terminal.events.every((event) => event.type !== "write" || !event.data.includes("[Image:")));
 		} finally {
 			resetCapabilitiesCache();
 		}
@@ -1152,6 +1148,38 @@ describe("TuiAltScreen", () => {
 			);
 			tui.stop();
 		} finally {
+			resetCapabilitiesCache();
+		}
+	});
+
+	it("redraws iTerm2 images after writes to covered rows", async () => {
+		let tui: TuiAltScreen | undefined;
+		setCapabilities({ images: "iterm2", trueColor: true, hyperlinks: true });
+		try {
+			const terminal = new RecordingTerminal(20, 4);
+			const imageLine = "\x1b[2A\x1b]1337;File=inline=1;width=2;height=auto:AAAA\x07";
+			let coveredLine = "";
+			tui = new TuiAltScreen(terminal);
+			tui.setLayoutRoot({
+				render: () => [coveredLine, "", imageLine, "after"],
+				invalidate: () => {},
+			});
+			tui.start();
+			await terminal.waitForRender();
+			const eventCount = terminal.events.length;
+
+			coveredLine = "changed";
+			tui.requestRender();
+			await terminal.waitForRender();
+			const redrawWrites = terminal.events
+				.slice(eventCount)
+				.filter((event): event is { type: "write"; data: string } => event.type === "write")
+				.map((event) => event.data)
+				.join("");
+			assert.ok(redrawWrites.includes("\x1b[2J"));
+			assert.ok(redrawWrites.includes("\x1b]1337;File="));
+		} finally {
+			tui?.stop();
 			resetCapabilitiesCache();
 		}
 	});
@@ -1507,11 +1535,7 @@ describe("TuiAltScreen", () => {
 		const belUrl = "https://example.com/bel";
 		const emojiUrl = "https://example.com/emoji";
 		tui.addChild(
-			new Text(
-				`${hyperlink("link", url)}\n\x1b]8;;${belUrl}\x07link\x1b]8;;\x07\n${hyperlink("🙂", emojiUrl)}`,
-				0,
-				0,
-			),
+			new Text(`${hyperlink("link", url)}\n\x1b]8;;${belUrl}\x07link\x1b]8;;\x07\n${hyperlink("🙂", emojiUrl)}`, 0, 0),
 		);
 		tui.start();
 		await terminal.waitForRender();

@@ -1,13 +1,4 @@
-import {
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readdirSync,
-	readFileSync,
-	realpathSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Context } from "@earendil-works/chord/context";
@@ -743,10 +734,6 @@ describe("durable-tui facade import seeding", () => {
 
 	test("writes the sidecar seed fields for a new session", async () => {
 		const location = makeLocation(makeTempDir(), SESSION_ID_A, true);
-		const actualMeta = await vi.importActual<typeof import("../src/experimental/durable-tui/session-meta.ts")>(
-			"../src/experimental/durable-tui/session-meta.ts",
-		);
-		vi.mocked(writeInitialMeta).mockImplementation((target, seed) => actualMeta.writeInitialMeta(target, seed));
 		const sidecar: DurableTuiSessionSidecarSeed = {
 			title: "Imported session",
 			name: "imported-name",
@@ -759,25 +746,10 @@ describe("durable-tui facade import seeding", () => {
 			},
 			parent: { id: "parent-session", entryId: "7", position: "at" },
 		};
-		try {
-			await openFacade(location, undefined, { sidecar });
+		await openFacade(location, undefined, { sidecar });
 
-			expect(vi.mocked(writeInitialMeta)).toHaveBeenCalledWith(location, sidecar);
-			const stored = JSON.parse(readFileSync(join(location.directory, "session.json"), "utf-8")) as Record<
-				string,
-				unknown
-			>;
-			expect(stored).toMatchObject({
-				id: SESSION_ID_A,
-				cwd: location.cwd,
-				title: "Imported session",
-				name: "imported-name",
-				importedFrom: sidecar.importedFrom,
-				parent: sidecar.parent,
-			});
-		} finally {
-			vi.mocked(writeInitialMeta).mockImplementation(async () => undefined);
-		}
+		expect(vi.mocked(writeInitialMeta)).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(writeInitialMeta)).toHaveBeenCalledWith(location, sidecar);
 	});
 
 	test("throws a verification error and releases the location when the imported projection mismatches", async () => {

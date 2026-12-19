@@ -50,6 +50,7 @@ const ENV_KEYS = [
 	"WARP_TERMINAL_SESSION_UUID",
 	"PI_HYPERLINKS",
 	"PI_IMAGE_PROTOCOL",
+	"TERM_INLINE_IMAGE_PROTOCOL",
 	"PI_TRUE_COLOR",
 ] as const;
 
@@ -226,6 +227,44 @@ describe("detectCapabilities", () => {
 			assert.strictEqual(caps.hyperlinks, false);
 			assert.strictEqual(caps.images, null);
 		});
+	});
+
+	it("uses the terminal's inline image hint without changing other capabilities", () => {
+		for (const [hint, expected] of [
+			["iterm2", "iterm2"],
+			["KITTY", "kitty"],
+		] as const) {
+			assert.deepStrictEqual(
+				withEnv({ TERM: "xterm-256color", TERM_INLINE_IMAGE_PROTOCOL: hint }, () => detectCapabilities()),
+				{ images: expected, trueColor: false, hyperlinks: false },
+			);
+		}
+	});
+
+	it("ignores unsupported terminal image hints", () => {
+		withEnv({ TERM_PROGRAM: "ghostty", TERM_INLINE_IMAGE_PROTOCOL: "sixel" }, () => {
+			assert.strictEqual(detectCapabilities().images, "kitty");
+		});
+	});
+
+	it("does not assume that multiplexers forward inherited image hints", () => {
+		for (const term of ["tmux-256color", "screen-256color"]) {
+			withEnv({ TERM: term, TERM_INLINE_IMAGE_PROTOCOL: "iterm2" }, () => {
+				assert.strictEqual(detectCapabilities(() => false).images, null);
+			});
+		}
+	});
+
+	it("keeps PI_IMAGE_PROTOCOL authoritative over the terminal hint", () => {
+		for (const [override, expected] of [
+			["none", null],
+			["kitty", "kitty"],
+			["auto", "iterm2"],
+		] as const) {
+			withEnv({ TERM_INLINE_IMAGE_PROTOCOL: "iterm2", PI_IMAGE_PROTOCOL: override }, () => {
+				assert.strictEqual(detectCapabilities().images, expected);
+			});
+		}
 	});
 
 	it("applies environment overrides", () => {
@@ -684,11 +723,7 @@ describe("Kitty image cursor movement", () => {
 	it("truncates long image fallback lines to render width", () => {
 		setCapabilities({ images: null, trueColor: false, hyperlinks: false });
 		try {
-			const longPath = join(
-				homedir(),
-				"images",
-				`${"generated-image-with-a-very-long-absolute-path".repeat(4)}.png`,
-			);
+			const longPath = join(homedir(), "images", `${"generated-image-with-a-very-long-absolute-path".repeat(4)}.png`);
 			const width = 40;
 			const image = new Image(
 				"AAAA",
