@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 — 2026-12-19
+
+### Fixed
+
+- The standalone AOT executable now embeds its runtime-loaded session, extension, activity and guard modules. Fresh installs no longer show `ENOENT` errors for `sessions-extension`, `extensions-manager`, `activity-panel` or `session-guard` at startup.
+- The AOT self-test now verifies that all four runtime extension assets exist inside the executable before a release is accepted.
+
+### Credits
+
+The original durable-TUI work was created by [@fan56](https://github.com/fan56). The core TUI, providers, extension system, MCP implementation and durable runtime come from [earendil-works/pi](https://github.com/earendil-works/pi).
+
 ## 0.1.1 — 2026-12-19
 
 ### Added
@@ -9,7 +20,6 @@
 ### Changed
 
 - Startup notes and `/changelog` now read dip's root changelog. Relative links point at `rcarmo/dip` and the displayed release tag instead of upstream Pi paths.
-- The AOT executable embeds its runtime-loaded session, extension, activity and guard modules as assets, so bundled startup no longer reports missing `sessions-extension`, `extensions-manager`, `activity-panel` or `session-guard` files.
 
 ### Credits
 

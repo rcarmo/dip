@@ -1,6 +1,6 @@
-dip 0.1.1 adds `--resume`/`-r`, with a searchable picker for durable sessions from the current directory or across all recorded projects. It skips missing or actively locked session databases and leaves `--session` in control when both forms are supplied.
+dip 0.1.2 fixes the standalone AOT build's extension loading. The executable now embeds the runtime-loaded session, extension-manager, activity-panel and session-guard modules, so fresh installs do not report `ENOENT` errors during startup. The AOT self-test verifies all four extension assets before a build is packaged.
 
-Startup release notes and `/changelog` now use dip's own changelog and rewrite relative links to the matching `rcarmo/dip` release tag. The standalone executable also embeds its runtime-loaded session, extension, activity and guard modules, avoiding the missing-extension warnings seen in the first 0.1.1 build.
+This patch keeps the 0.1.1 session picker and release-note work: `--resume`/`-r` opens a searchable durable-session picker, and startup release notes use dip's own changelog with links pinned to the `rcarmo/dip` release tag.
 
 dip is an experimental Bun 1.5 AOT build of the upstream Pi TUI on the durable SQLite session backend. The release contains a single executable and requires no external Node.js, Bun or `node_modules` installation.
 
