@@ -373,7 +373,7 @@ export async function createDurableTuiSession(
 				registry,
 				settings: createHarnessSettings(services.settingsManager),
 				env: envs.env,
-				onReport: (error) => console.error("[durable-tui] harness:", error),
+				onReport: (error) => console.error("[dip] harness:", error),
 			},
 			context,
 		);
@@ -930,9 +930,7 @@ export async function createDurableTuiSession(
 						{
 							text: expandedText,
 							...(images === undefined ? {} : { images }),
-							whenBusy: queuedByRace
-								? (promptOptions?.streamingBehavior ?? "steer")
-								: promptOptions?.streamingBehavior,
+							whenBusy: queuedByRace ? (promptOptions?.streamingBehavior ?? "steer") : promptOptions?.streamingBehavior,
 						},
 						// Upstream fires the preflight hook while starting the run
 						// (agent-session _startRun's onStarted), not at run end; the
@@ -984,11 +982,11 @@ export async function createDurableTuiSession(
 			recordVisibleCustomMessage,
 			beginVisibleEcho,
 			cancelVisibleEcho,
-			reportError: (message, error) => console.error(`[durable-tui] ${message}:`, error),
+			reportError: (message, error) => console.error(`[dip] ${message}:`, error),
 			waitForRunSettled,
 		});
 		if (!internals.bindRuntimeSeam(seam)) {
-			console.error("[durable-tui] could not bind the runtime seam (upstream runner shape changed?)");
+			console.error("[dip] could not bind the runtime seam (upstream runner shape changed?)");
 		}
 
 		// v0.2 tool bridge: mirror every ACTIVE bridged stable tool (the
@@ -1055,7 +1053,7 @@ export async function createDurableTuiSession(
 				refreshToolCache(agent.tools);
 				refreshCallableCache(agent.callable);
 			} catch (error) {
-				console.error("[durable-tui] tool cache refresh failed:", error);
+				console.error("[dip] tool cache refresh failed:", error);
 			}
 		};
 		registry.subscribe(() => {
@@ -1152,7 +1150,7 @@ export async function createDurableTuiSession(
 				reconcileToolBridge();
 			}
 		} catch (error) {
-			console.error("[durable-tui] discovery tool default-off configure failed:", error);
+			console.error("[dip] discovery tool default-off configure failed:", error);
 		}
 
 		const adapter = new DurableEventAdapter(
@@ -1306,7 +1304,7 @@ export async function createDurableTuiSession(
 						});
 					}
 				} else {
-					throw new Error(`durable-tui: unsupported agent_before_settle draft type "${draft.type}"`);
+					throw new Error(`dip: unsupported agent_before_settle draft type "${draft.type}"`);
 				}
 			}
 		};
@@ -1419,7 +1417,7 @@ export async function createDurableTuiSession(
 					whenBusy: "followUp",
 					entry: {
 						kind: "tui.custom-message",
-						data: { customType: "durable-tui:continue", display: false },
+						data: { customType: "dip:continue", display: false },
 					},
 				},
 				context,
@@ -1520,13 +1518,11 @@ export async function createDurableTuiSession(
 					(error) => {
 						if (pendingContinuationSubmission === submission) {
 							pendingContinuationSubmission = undefined;
-							reportBoundaryError(
-								`agent_before_settle continuation settlement failed: ${errorMessageOf(error)}`,
-							);
+							reportBoundaryError(`agent_before_settle continuation settlement failed: ${errorMessageOf(error)}`);
 						}
 					},
 				)
-				.catch((error) => console.error("[durable-tui] continuation settlement handling failed:", error));
+				.catch((error) => console.error("[dip] continuation settlement handling failed:", error));
 		};
 
 		watch.start(async (call) => {
@@ -1577,10 +1573,7 @@ export async function createDurableTuiSession(
 							removed.add(startIndex);
 							for (let index = startIndex + 1; index < events.length; index++) {
 								const candidate = events[index];
-								if (
-									candidate?.type === "message_end" &&
-									(candidate as { message?: unknown }).message === message
-								) {
+								if (candidate?.type === "message_end" && (candidate as { message?: unknown }).message === message) {
 									removed.add(index);
 									break;
 								}
@@ -1623,8 +1616,7 @@ export async function createDurableTuiSession(
 							// summary into the transcript and deliver the result.
 							const { result } = materializeCompaction(entry, 0);
 							const reason =
-								(entry.data as { reason?: "manual" | "threshold" | "overflow" } | undefined)?.reason ??
-								"threshold";
+								(entry.data as { reason?: "manual" | "threshold" | "overflow" } | undefined)?.reason ?? "threshold";
 							internals.emitSessionEvent({
 								type: "compaction_end",
 								reason,
@@ -1684,7 +1676,7 @@ export async function createDurableTuiSession(
 								consecutiveContinuations >= MAX_CONSECUTIVE_CONTINUATIONS,
 							);
 						} catch (error) {
-							console.error("[durable-tui] agent_before_settle failed:", error);
+							console.error("[dip] agent_before_settle failed:", error);
 						}
 						if (shouldContinue && !runState.abortRequested) {
 							const submission = await continueRunAfterBoundary();
@@ -1710,7 +1702,7 @@ export async function createDurableTuiSession(
 				}
 				syncSessionProgress(view, live);
 			});
-			chain = run.catch((error) => console.error("[durable-tui] event ingestion failed:", error));
+			chain = run.catch((error) => console.error("[dip] event ingestion failed:", error));
 		});
 
 		/** Queueing a registered extension command is an error, as in base. */
@@ -1964,7 +1956,7 @@ export async function createDurableTuiSession(
 					const outcome = receipt.state.outcome;
 					if (outcome.status === "aborted") throw new Error("Compaction cancelled");
 					if (outcome.status !== "completed") {
-						throw new Error(`durable-tui: compaction ${outcome.status}`);
+						throw new Error(`dip: compaction ${outcome.status}`);
 					}
 					// The summary entry arrives through the ingest stream (write
 					// submission placement); fall back to a newest-first scan.
@@ -1977,7 +1969,7 @@ export async function createDurableTuiSession(
 						const page = await root.entries({ order: "descending" }, 16, undefined, context);
 						entry = page.items.find((candidate) => candidate.kind === "pi.compaction");
 					}
-					if (entry === undefined) throw new Error("durable-tui: compaction summary entry not found");
+					if (entry === undefined) throw new Error("dip: compaction summary entry not found");
 					const { result, sessionEntryId } = materializeCompaction(entry, tokensBefore);
 					const stored = sessionManager.getEntry(sessionEntryId);
 					const compactionEntry: CompactionEntry =
@@ -2061,10 +2053,7 @@ export async function createDurableTuiSession(
 					await root.configure(
 						{
 							model: ref,
-							thinkingLevel: clampThinkingLevel(
-								result.model,
-								(session.thinkingLevel ?? "off") as ModelThinkingLevel,
-							),
+							thinkingLevel: clampThinkingLevel(result.model, (session.thinkingLevel ?? "off") as ModelThinkingLevel),
 						},
 						context,
 					);
@@ -2091,10 +2080,7 @@ export async function createDurableTuiSession(
 			getAllTools: (): ToolInfo[] => {
 				const stableInfos = new Map<string, ToolInfo>();
 				for (const info of session.getAllTools()) stableInfos.set(info.name, info);
-				const discoveryInfo = (
-					tool: ToolRegistration,
-					reachesTools: () => "all" | readonly string[],
-				): ToolInfo => ({
+				const discoveryInfo = (tool: ToolRegistration, reachesTools: () => "all" | readonly string[]): ToolInfo => ({
 					name: tool.name,
 					description: tool.description,
 					parameters: tool.parameters as ToolInfo["parameters"],
@@ -2113,17 +2099,14 @@ export async function createDurableTuiSession(
 					const original = stableInfos.get(tool.name);
 					// A stable tool that is not this name's builtin path is a
 					// bridged extension tool: keep the original definition metadata.
-					const bridged =
-						original !== undefined && original.sourceInfo.path !== `${BUILTIN_PATH_PREFIX}${tool.name}`;
+					const bridged = original !== undefined && original.sourceInfo.path !== `${BUILTIN_PATH_PREFIX}${tool.name}`;
 					if (bridged) {
 						return {
 							name: tool.name,
 							description: tool.description,
 							parameters: tool.parameters as ToolInfo["parameters"],
 							...(original.outputSchema === undefined ? {} : { outputSchema: original.outputSchema }),
-							...(original.promptGuidelines === undefined
-								? {}
-								: { promptGuidelines: [...original.promptGuidelines] }),
+							...(original.promptGuidelines === undefined ? {} : { promptGuidelines: [...original.promptGuidelines] }),
 							exposure: original.exposure,
 							...(original.namespace === undefined ? {} : { namespace: original.namespace }),
 							...(original.annotations === undefined ? {} : { annotations: { ...original.annotations } }),
@@ -2165,9 +2148,7 @@ export async function createDurableTuiSession(
 						description: original.description,
 						parameters: original.parameters as ToolInfo["parameters"],
 						...(original.outputSchema === undefined ? {} : { outputSchema: original.outputSchema }),
-						...(original.promptGuidelines === undefined
-							? {}
-							: { promptGuidelines: [...original.promptGuidelines] }),
+						...(original.promptGuidelines === undefined ? {} : { promptGuidelines: [...original.promptGuidelines] }),
 						exposure: original.exposure,
 						...(original.namespace === undefined ? {} : { namespace: original.namespace }),
 						...(original.annotations === undefined ? {} : { annotations: { ...original.annotations } }),
@@ -2194,7 +2175,7 @@ export async function createDurableTuiSession(
 						refreshCallableCache(agent.callable);
 						freshNames = new Set(agent.tools.map((tool) => tool.name));
 					} catch (error) {
-						console.error("[durable-tui] setActiveToolsByName state refresh failed:", error);
+						console.error("[dip] setActiveToolsByName state refresh failed:", error);
 					}
 					const all = registry
 						.snapshot()
@@ -2228,7 +2209,7 @@ export async function createDurableTuiSession(
 					// Active-set changes bypass _refreshToolRegistry; keep the
 					// mirror honest (oldfox review C2).
 					reconcileToolBridge();
-				})().catch((error) => console.error("[durable-tui] setActiveToolsByName failed:", error));
+				})().catch((error) => console.error("[dip] setActiveToolsByName failed:", error));
 			},
 			waitForIdle: async (): Promise<void> => {
 				while (runState.running || runState.compacting) await sleep(100);
@@ -2239,9 +2220,7 @@ export async function createDurableTuiSession(
 			addExtensionPaths: (paths: string[]): void => {
 				const loader = services.resourceLoader as unknown as { additionalExtensionPaths?: string[] };
 				if (!Array.isArray(loader.additionalExtensionPaths)) {
-					throw new Error(
-						"durable-tui: resource loader no longer exposes additionalExtensionPaths (upstream change?)",
-					);
+					throw new Error("dip: resource loader no longer exposes additionalExtensionPaths (upstream change?)");
 				}
 				loader.additionalExtensionPaths.push(...paths);
 			},
@@ -2258,9 +2237,7 @@ export async function createDurableTuiSession(
 							};
 							if (Array.isArray(loader.additionalExtensionPaths)) {
 								const enabled = await shouldLoadBuiltInMcpViaCliPath(location.cwd, getAgentDir());
-								const withoutBuiltin = loader.additionalExtensionPaths.filter(
-									(path) => path !== BUILTIN_MCP_PATH,
-								);
+								const withoutBuiltin = loader.additionalExtensionPaths.filter((path) => path !== BUILTIN_MCP_PATH);
 								loader.additionalExtensionPaths.length = 0;
 								if (enabled) loader.additionalExtensionPaths.push(BUILTIN_MCP_PATH);
 								loader.additionalExtensionPaths.push(...withoutBuiltin);
@@ -2271,7 +2248,7 @@ export async function createDurableTuiSession(
 				: {}),
 			dispose: (): void => {
 				session.dispose();
-				void closeDurable().catch((error) => console.error("[durable-tui] close failed:", error));
+				void closeDurable().catch((error) => console.error("[dip] close failed:", error));
 				// The quit path exits right after dispose() without awaiting
 				// close(), so drop the lock synchronously before the process ends.
 				location.releaseSync?.();
@@ -2323,7 +2300,7 @@ export async function createDurableTuiSession(
 					try {
 						await step();
 					} catch (error) {
-						console.error(`[durable-tui] close step ${label} failed:`, error);
+						console.error(`[dip] close step ${label} failed:`, error);
 					}
 				}
 				if (discard && location.created) {
@@ -2332,7 +2309,7 @@ export async function createDurableTuiSession(
 					try {
 						await discardCreatedLocation(location);
 					} catch (error) {
-						console.error("[durable-tui] discarding created session failed:", error);
+						console.error("[dip] discarding created session failed:", error);
 					}
 				}
 				// Only a failed lock release leaves the directory unusable for
@@ -2345,7 +2322,7 @@ export async function createDurableTuiSession(
 		// Recovered work from an interrupted turn continues now.
 		harness.resume();
 		const throwingRuntimeFactory = async (): Promise<never> => {
-			throw new Error("durable-tui: in-process runtime session replacement is not supported");
+			throw new Error("dip: in-process runtime session replacement is not supported");
 		};
 		return {
 			session: proxy,
@@ -2391,16 +2368,16 @@ export async function createDurableTuiSession(
 				try {
 					await step();
 				} catch (teardownError) {
-					console.error(`[durable-tui] ${label} failed during create failure teardown:`, teardownError);
+					console.error(`[dip] ${label} failed during create failure teardown:`, teardownError);
 				}
 			}
 		} else if (closePromise !== undefined) {
-			await closePromise.catch((closeError) => console.error("[durable-tui] close failed:", closeError));
+			await closePromise.catch((closeError) => console.error("[dip] close failed:", closeError));
 			if (location.created) {
 				try {
 					await discardCreatedLocation(location);
 				} catch (discardError) {
-					console.error("[durable-tui] discarding created session failed:", discardError);
+					console.error("[dip] discarding created session failed:", discardError);
 				}
 			}
 		}
@@ -2679,9 +2656,7 @@ export function createRuntimeSeam(deps: DurableRuntimeSeamDeps): DurableFacadeSe
 		},
 		async submitWrite(entry) {
 			if (entry.kind.startsWith("pi.")) {
-				throw new Error(
-					`durable-tui: entry kind "${entry.kind}" is reserved (the "pi." prefix belongs to pi core)`,
-				);
+				throw new Error(`dip: entry kind "${entry.kind}" is reserved (the "pi." prefix belongs to pi core)`);
 			}
 			const draft: SubmissionDraft = {
 				type: "write",
@@ -2811,8 +2786,7 @@ export function createRuntimeSeam(deps: DurableRuntimeSeamDeps): DurableFacadeSe
 					await writeContextOnly();
 					return;
 				}
-				const behavior =
-					options?.deliverAs === "followUp" || options?.deliverAs === "nextTurn" ? "followUp" : "steer";
+				const behavior = options?.deliverAs === "followUp" || options?.deliverAs === "nextTurn" ? "followUp" : "steer";
 				await queueInput(content, text, behavior, entry, false);
 				return;
 			}

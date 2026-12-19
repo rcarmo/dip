@@ -154,9 +154,9 @@ describe("createSystemPromptOverrideExtension", () => {
 			let current = payload;
 			for (const registration of registrations) {
 				if (registration.task !== "pi.generation") continue;
-				const handler = (
-					registration.handlers as Record<string, ((request: unknown) => Promise<unknown>) | undefined>
-				)[hookName];
+				const handler = (registration.handlers as Record<string, ((request: unknown) => Promise<unknown>) | undefined>)[
+					hookName
+				];
 				const replaced = await handler?.(current);
 				if (replaced !== undefined) current = replaced;
 			}

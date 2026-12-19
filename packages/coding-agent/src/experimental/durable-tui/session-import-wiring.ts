@@ -1,4 +1,4 @@
-// durable-tui: bind the real entry mapping and extraction helpers into the
+// dip: bind the real entry mapping and extraction helpers into the
 // import planner (ticket 016 §4.1, WP6b).
 
 import type { SessionEntry } from "../../core/session-manager.ts";

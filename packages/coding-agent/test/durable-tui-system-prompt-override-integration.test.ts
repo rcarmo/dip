@@ -98,7 +98,7 @@ interface OverrideHarness {
  * registry, and the durable facade session wired exactly as the first integration test below.
  */
 async function setupOverrideHarness(): Promise<OverrideHarness> {
-	const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-override-integration-"));
+	const dir = mkdtempSync(join(tmpdir(), "dip-override-integration-"));
 	const sessionDir = join(dir, "session");
 	mkdirSync(sessionDir, { recursive: true });
 	writeFileSync(join(dir, "note.txt"), "integration note\n");

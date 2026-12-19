@@ -1,4 +1,4 @@
-// durable-tui: canonical content hash for import plans (ticket 016 §4.1.4).
+// dip: canonical content hash for import plans (ticket 016 §4.1.4).
 // Idempotency keys the visible imported content, not source file bytes:
 // line-ending repairs, in-memory migrations, and discarded branches do not
 // change the hash; the active segment does.

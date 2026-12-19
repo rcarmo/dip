@@ -240,7 +240,7 @@ describe("/extensions disabled checklist", () => {
 		expect(harness.writes).toEqual([[]]);
 		expect(harness.addExtensionPaths).not.toHaveBeenCalled();
 		expect(harness.reload).not.toHaveBeenCalled();
-		expect(harness.notify).toHaveBeenCalledWith("已保存：启用 2 个扩展，重启 pi-durable-tui 后生效", "info");
+		expect(harness.notify).toHaveBeenCalledWith("Saved: 2 extensions enabled. Restart dip to apply.", "info");
 	});
 
 	test("notes that disabling a package does not hide its themes", async () => {

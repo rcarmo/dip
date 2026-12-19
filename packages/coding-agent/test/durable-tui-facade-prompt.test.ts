@@ -32,9 +32,9 @@ const h = vi.hoisted(() => ({
 	services: undefined as unknown,
 	sessionManager: undefined as unknown,
 	location: {
-		cwd: "/tmp/pi-durable-tui-facade-prompt-test/project",
-		directory: "/tmp/pi-durable-tui-facade-prompt-test/session",
-		database: "/tmp/pi-durable-tui-facade-prompt-test/session/session.sqlite",
+		cwd: "/tmp/dip-facade-prompt-test/project",
+		directory: "/tmp/dip-facade-prompt-test/session",
+		database: "/tmp/dip-facade-prompt-test/session/session.sqlite",
 		id: "location-1",
 		created: true,
 		release: vi.fn(async () => undefined),
@@ -95,7 +95,7 @@ const tempDirs: string[] = [];
 const createdSessions: DurableTuiSession[] = [];
 
 function makeTempDir(): string {
-	const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-facade-prompt-"));
+	const dir = mkdtempSync(join(tmpdir(), "dip-facade-prompt-"));
 	tempDirs.push(dir);
 	return dir;
 }
@@ -157,8 +157,7 @@ function overrideBeforeRequest(): OverrideRequestHandler {
 	const calls = h.registry.install.mock.calls;
 	for (let index = calls.length - 1; index >= 0; index--) {
 		const extension = calls[index]?.[0] as
-			| { name?: string; hooks?: { handlers?: Record<string, OverrideRequestHandler> }[] }
-			| undefined;
+			{ name?: string; hooks?: { handlers?: Record<string, OverrideRequestHandler> }[] } | undefined;
 		if (extension?.name !== "pi-system-prompt-override") continue;
 		const handler = extension.hooks?.[0]?.handlers?.beforeRequest;
 		if (handler !== undefined) return handler;
@@ -494,9 +493,7 @@ describe("durable-tui facade prompt: images and expansion", () => {
 
 		await session.prompt("/skill:review src/app.ts");
 
-		expect(
-			normalizeUserContent((submitted[0] as { content?: string | (TextContent | ImageContent)[] }).content),
-		).toBe(
+		expect(normalizeUserContent((submitted[0] as { content?: string | (TextContent | ImageContent)[] }).content)).toBe(
 			`<skill name="review" location="${skill.filePath}">\nReferences are relative to ${dir}.\n\nCheck the diff.\n</skill>\n\nsrc/app.ts`,
 		);
 	});
@@ -630,9 +627,7 @@ describe("durable-tui facade prompt: before_agent_start", () => {
 		});
 		await vi.waitFor(() =>
 			expect(
-				(target._handleAgentEvent.mock.calls as [{ type?: string }][]).some(
-					([event]) => event.type === "agent_start",
-				),
+				(target._handleAgentEvent.mock.calls as [{ type?: string }][]).some(([event]) => event.type === "agent_start"),
 			).toBe(true),
 		);
 		await new Promise((resolve) => setTimeout(resolve, 20));
@@ -851,9 +846,7 @@ describe("durable-tui facade systemPrompt override wiring", () => {
 		pushView(settledView);
 		await vi.waitFor(() =>
 			expect(
-				(target._handleAgentEvent.mock.calls as [{ type?: string }][]).some(
-					([event]) => event.type === "agent_end",
-				),
+				(target._handleAgentEvent.mock.calls as [{ type?: string }][]).some(([event]) => event.type === "agent_end"),
 			).toBe(true),
 		);
 		await new Promise((resolve) => setTimeout(resolve, 20));
@@ -1115,8 +1108,7 @@ describe("durable-tui facade prompt: submit failure and queue lifecycle", () => 
 		const { session, runner, beforeStart, root, submitted } = await setupFacade();
 		beforeStart.messages = [{ customType: "ctx.inject", content: "orphan context", display: false }];
 		const original = root.submit.getMockImplementation() as
-			| ((draft: SubmissionDraft, context: Context) => Promise<Submission>)
-			| undefined;
+			((draft: SubmissionDraft, context: Context) => Promise<Submission>) | undefined;
 		root.submit.mockImplementation(async (draft: SubmissionDraft, context: Context) => {
 			if (draft.type === "input") throw new Error("compaction started");
 			if (original === undefined) throw new Error("missing default submit implementation");
@@ -1203,9 +1195,10 @@ describe("durable-tui facade prompt: submit failure and queue lifecycle", () => 
 		expect(raw._steeringMessages).toEqual([]);
 		expect(raw._followUpMessages).toEqual(["still queued"]);
 
-		(target as unknown as { clearQueue: () => { steering: string[]; followUp: string[] } }).clearQueue = vi.fn(
-			() => ({ steering: ["placed input"], followUp: ["still queued"] }),
-		);
+		(target as unknown as { clearQueue: () => { steering: string[]; followUp: string[] } }).clearQueue = vi.fn(() => ({
+			steering: ["placed input"],
+			followUp: ["still queued"],
+		}));
 		session.clearQueue();
 
 		expect(abortPlaced).not.toHaveBeenCalled();
@@ -1283,8 +1276,7 @@ describe("durable-tui facade prompt: idle preparation and preflight", () => {
 			{ customType: "ctx.second", content: "second", display: false },
 		];
 		const defaultSubmit = root.submit.getMockImplementation() as
-			| ((draft: SubmissionDraft, context: Context) => Promise<Submission>)
-			| undefined;
+			((draft: SubmissionDraft, context: Context) => Promise<Submission>) | undefined;
 		if (defaultSubmit === undefined) throw new Error("missing default submit implementation");
 		let writes = 0;
 		root.submit.mockImplementation(async (draft: SubmissionDraft, context: Context) => {
@@ -1408,8 +1400,7 @@ describe("durable-tui facade prompt: idle preparation and preflight", () => {
 			abort: vi.fn(async () => "aborted" as const),
 		};
 		const defaultSubmit = root.submit.getMockImplementation() as
-			| ((draft: SubmissionDraft, context: Context) => Promise<Submission>)
-			| undefined;
+			((draft: SubmissionDraft, context: Context) => Promise<Submission>) | undefined;
 		if (defaultSubmit === undefined) throw new Error("missing default submit implementation");
 		root.submit.mockImplementationOnce(async (draft: SubmissionDraft, context: Context) => {
 			await defaultSubmit(draft, context);

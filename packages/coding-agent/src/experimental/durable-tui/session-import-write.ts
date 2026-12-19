@@ -1,4 +1,4 @@
-// durable-tui: import plan writer and post-write verifier (wayfinder ticket 016 §4.1.1, WP3).
+// dip: import plan writer and post-write verifier (wayfinder ticket 016 §4.1.1, WP3).
 // The writer owns no directory or lock: it writes the whole plan in one commit on
 // an already open Conversation, then verifyImport checks the durable projection.
 
@@ -174,9 +174,7 @@ function validatePlan(plan: ImportPlan): void {
 		firstKeptIndex !== undefined &&
 		(!Number.isInteger(firstKeptIndex) || firstKeptIndex < 0 || firstKeptIndex >= plan.entries.length)
 	) {
-		throw new RangeError(
-			`Import plan firstKeptIndex ${firstKeptIndex} is outside entries [0, ${plan.entries.length})`,
-		);
+		throw new RangeError(`Import plan firstKeptIndex ${firstKeptIndex} is outside entries [0, ${plan.entries.length})`);
 	}
 }
 
@@ -213,9 +211,7 @@ function resolveEdits(entry: ImportEntry, entryIndex: number, entryIds: readonly
 	if (edits === undefined || edits.length === 0) return undefined;
 	return edits.map((edit) => {
 		const target = requireWrittenId(edit.targetIndex, entryIndex, entryIds, "edit target");
-		return edit.action === "omit"
-			? { action: "omit", target }
-			: { action: "replace", target, messages: edit.messages };
+		return edit.action === "omit" ? { action: "omit", target } : { action: "replace", target, messages: edit.messages };
 	});
 }
 
@@ -355,9 +351,7 @@ function checkMessages(
 		const messages = effectiveMessages(planned, edit);
 		for (const message of messages) {
 			if (message.role !== "assistant" || !EXCLUDED_STOP_REASONS.has(message.stopReason)) continue;
-			const leaked = view.messages.some(
-				(actual) => actual.role === "assistant" && isDeepStrictEqual(actual, message),
-			);
+			const leaked = view.messages.some((actual) => actual.role === "assistant" && isDeepStrictEqual(actual, message));
 			if (leaked) {
 				issues.push({ kind: "excluded-assistant", entryIndex: planIndex, stopReason: message.stopReason });
 			}

@@ -1,4 +1,4 @@
-// durable-tui: the `DurableRuntimeSeam` contract between the stable extension
+// dip: the `DurableRuntimeSeam` contract between the stable extension
 // API (`pi.sendMessage` / `pi.sendUserMessage` / `pi.appendEntry` and the tool
 // hooks) and the durable engine (wayfinder ticket 014, section 4). Types only:
 // the facade implements it, headless-session.ts routes the runner runtime to

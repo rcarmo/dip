@@ -1,4 +1,4 @@
-// durable-tui: the "/extensions" command — choose which global settings
+// dip: the "/extensions" command — choose which global settings
 // packages are DISABLED at startup. The default boot loads every package in
 // settings.json minus the disabled list recorded here (an absent manifest
 // means every package, matching upstream pi). --no-extensions skips all global
@@ -107,11 +107,7 @@ export function registerExtensionsManager(pi: ExtensionAPI, deps: ExtensionsMana
 					pkg,
 					label: `${disabled.has(pkg.source) ? "[ ]" : "[x]"} ${pkg.name}`,
 				}));
-				const picked = await ctx.ui.select(CHECKLIST_TITLE, [
-					...rows.map((row) => row.label),
-					DONE_ROW,
-					CANCEL_ROW,
-				]);
+				const picked = await ctx.ui.select(CHECKLIST_TITLE, [...rows.map((row) => row.label), DONE_ROW, CANCEL_ROW]);
 				if (picked === undefined || picked === CANCEL_ROW) return;
 				if (picked === DONE_ROW) {
 					done = true;
@@ -132,7 +128,7 @@ export function registerExtensionsManager(pi: ExtensionAPI, deps: ExtensionsMana
 			const enabledPackages = packages.filter((pkg) => !disabled.has(pkg.source));
 			const seam = (globalThis as { __durableTui?: DurableTuiSeam }).__durableTui;
 			if (seam === undefined) {
-				ctx.ui.notify(`已保存：启用 ${enabledPackages.length} 个扩展，重启 pi-durable-tui 后生效`, "info");
+				ctx.ui.notify(`Saved: ${enabledPackages.length} extensions enabled. Restart dip to apply.`, "info");
 				return;
 			}
 			const addedPackages = enabledPackages.filter((pkg) => !seam.appliedExtensionPaths.has(packageSourceKey(pkg)));
@@ -164,7 +160,7 @@ export function registerExtensionsManager(pi: ExtensionAPI, deps: ExtensionsMana
 			try {
 				await ctx.reload();
 			} catch (error) {
-				console.error("[durable-tui] reload after /extensions failed:", error);
+				console.error("[dip] reload after /extensions failed:", error);
 			}
 		},
 	});

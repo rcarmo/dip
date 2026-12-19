@@ -119,9 +119,8 @@ vi.mock("../src/experimental/durable-tui/session-location.ts", async (importOrig
 	const actual = await importOriginal<typeof import("../src/experimental/durable-tui/session-location.ts")>();
 	return {
 		...actual,
-		selectTuiSession: vi.fn(
-			async (...args: Parameters<typeof actual.selectTuiSession>): Promise<TuiSessionLocation> =>
-				h.realLocation ? actual.selectTuiSession(...args) : h.location,
+		selectTuiSession: vi.fn(async (...args: Parameters<typeof actual.selectTuiSession>): Promise<TuiSessionLocation> =>
+			h.realLocation ? actual.selectTuiSession(...args) : h.location,
 		),
 		selectTuiSessionById: vi.fn(
 			async (...args: Parameters<typeof actual.selectTuiSessionById>): Promise<TuiSessionLocation> =>
@@ -257,7 +256,7 @@ const tempDirs: string[] = [];
 const createdSessions: DurableTuiSessionFacade[] = [];
 
 function makeTempDir(): string {
-	const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-identity-"));
+	const dir = mkdtempSync(join(tmpdir(), "dip-identity-"));
 	tempDirs.push(dir);
 	return dir;
 }
@@ -618,10 +617,7 @@ describe("durable-tui facade import seeding", () => {
 
 		const branch = created.session.sessionManager.getBranch();
 		expect(branch.map((entry) => entry.id)).toEqual(["1", "2"]);
-		expect(branch.map((entry) => (entry.type === "message" ? entry.message.role : ""))).toEqual([
-			"user",
-			"assistant",
-		]);
+		expect(branch.map((entry) => (entry.type === "message" ? entry.message.role : ""))).toEqual(["user", "assistant"]);
 		const messages = created.session.sessionManager.buildSessionContext().messages;
 		expect(messages.map(textOf)).toEqual(["imported question", "imported answer"]);
 		const entries = await created.activeEntries();
@@ -788,9 +784,7 @@ describe("durable-tui facade import seeding", () => {
 			h.rootEntries.pop();
 		};
 
-		await expect(openFacade(location, undefined, { importPlan: plan })).rejects.toBeInstanceOf(
-			ImportVerificationError,
-		);
+		await expect(openFacade(location, undefined, { importPlan: plan })).rejects.toBeInstanceOf(ImportVerificationError);
 		const harness = h.harness as { close: ReturnType<typeof vi.fn> };
 		expect(harness.close).toHaveBeenCalled();
 		expect(location.release).toHaveBeenCalled();
@@ -913,7 +907,7 @@ describe("durable-tui facade close and failed creation cleanup", () => {
 
 		const root = tuiSessionsRoot(realpathSync(cwd));
 		expect(readdirSync(root)).toEqual([]);
-		await expect(selectTuiSession(cwd, true)).rejects.toThrow("No durable-tui session exists");
+		await expect(selectTuiSession(cwd, true)).rejects.toThrow("No dip session exists");
 	});
 
 	test("a post-create failure on an existing session directory keeps the directory", async () => {
@@ -953,7 +947,7 @@ describe("durable-tui facade close and failed creation cleanup", () => {
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 		try {
 			await expect(created.close()).resolves.toBeUndefined();
-			expect(errorSpy).toHaveBeenCalledWith("[durable-tui] close step watch.stop failed:", expect.any(Error));
+			expect(errorSpy).toHaveBeenCalledWith("[dip] close step watch.stop failed:", expect.any(Error));
 		} finally {
 			errorSpy.mockRestore();
 		}
@@ -969,7 +963,7 @@ describe("durable-tui facade close and failed creation cleanup", () => {
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 		try {
 			await expect(created.close()).resolves.toBeUndefined();
-			expect(errorSpy).toHaveBeenCalledWith("[durable-tui] close step harness.close failed:", expect.any(Error));
+			expect(errorSpy).toHaveBeenCalledWith("[dip] close step harness.close failed:", expect.any(Error));
 		} finally {
 			errorSpy.mockRestore();
 		}
@@ -996,7 +990,7 @@ describe("durable-tui facade close and failed creation cleanup", () => {
 		const agentDir = process.env.PI_CODING_AGENT_DIR;
 		if (agentDir === undefined) throw new Error("expected PI_CODING_AGENT_DIR");
 		h.realLocation = false;
-		const partitionDir = join(agentDir, "experimental", "durable-tui-sessions", "0123456789abcdef01234567");
+		const partitionDir = join(agentDir, "experimental", "dip-sessions", "0123456789abcdef01234567");
 		const directory = join(partitionDir, SESSION_ID_A);
 		mkdirSync(directory, { recursive: true });
 		writeFileSync(join(directory, "session.sqlite"), "", "utf8");

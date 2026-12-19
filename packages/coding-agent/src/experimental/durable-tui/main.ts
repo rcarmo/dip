@@ -93,7 +93,7 @@ import { checkForDurableTuiUpdate } from "./update-check.ts";
  * extension modules.
  *
  * The local launcher runs main.ts from source, where the sibling is
- * `./name.ts`. The released bundle is a single `durable-tui-runtime.js` whose
+ * `./name.ts`. The released bundle is a single `dip-runtime.js` whose
  * enqueued extensions are emitted as `./name.js` next to it. Checking the
  * `.ts` sibling first keeps source runs (and any future .ts-preserving build)
  * working, and the `.js` sibling is what the release archive relies on.
@@ -288,7 +288,7 @@ function parseArgs(argv: readonly string[]): TuiArgs {
 		const value = () => {
 			const next = argv[++i];
 			if (next === undefined) {
-				console.error(`durable-tui: ${arg} requires a value`);
+				console.error(`dip: ${arg} requires a value`);
 				process.exit(1);
 			}
 			return next;
@@ -330,9 +330,9 @@ function parseArgs(argv: readonly string[]): TuiArgs {
 			case "--help":
 			case "-h":
 				process.stdout.write(
-					"usage: pi-durable-tui [--continue|-c] [--session ID] [--provider P --model M] [--no-extensions|-ne] [--with-extensions] [-e PATH]... [--system-prompt TEXT] [--append-system-prompt TEXT]... [--list] [--version|-v]\n" +
-						"       pi-durable-tui -p [prompt] [--mode text|json] [--session ID] [--provider P --model M] [-e PATH]...\n" +
-						"       pi-durable-tui --mode rpc [--session ID] [--provider P --model M] [-e PATH]...\n",
+					"usage: dip [--continue|-c] [--session ID] [--provider P --model M] [--no-extensions|-ne] [--with-extensions] [-e PATH]... [--system-prompt TEXT] [--append-system-prompt TEXT]... [--list] [--version|-v]\n" +
+						"       dip -p [prompt] [--mode text|json] [--session ID] [--provider P --model M] [-e PATH]...\n" +
+						"       dip --mode rpc [--session ID] [--provider P --model M] [-e PATH]...\n",
 				);
 				process.exit(0);
 				break;
@@ -340,7 +340,7 @@ function parseArgs(argv: readonly string[]): TuiArgs {
 				if (arg.startsWith("--provider=")) args.provider = arg.slice("--provider=".length);
 				else if (arg.startsWith("--model=")) args.model = arg.slice("--model=".length);
 				else {
-					console.error(`durable-tui: unknown argument ${arg}`);
+					console.error(`dip: unknown argument ${arg}`);
 					process.exit(1);
 				}
 		}
@@ -431,7 +431,7 @@ export async function main(): Promise<void> {
 	// Version takes precedence over every other mode and must not touch sessions,
 	// extensions, or the network.
 	if (parseUpstreamArgs(rawArgv).version) {
-		process.stdout.write(`pi-durable-tui ${VERSION}\n`);
+		process.stdout.write(`dip ${VERSION}\n`);
 		process.exit(0);
 	}
 	const entry = resolveEntryDecision(await parsePrintArgs(rawArgv));
@@ -454,7 +454,7 @@ export async function main(): Promise<void> {
 		if (args.list) {
 			const sessions = await listSessions(tuiSessionsRoot(cwd));
 			if (sessions.length === 0) {
-				console.log(`No durable-tui sessions recorded for ${cwd}`);
+				console.log(`No dip sessions recorded for ${cwd}`);
 			} else {
 				for (const session of sessions) {
 					const name = session.name === undefined ? "" : `  name: ${session.name}`;
@@ -489,17 +489,17 @@ export async function main(): Promise<void> {
 		skipUpstreamExtensions = plan.noExtensions;
 		if (legacyManifestMigration !== undefined) {
 			console.error(
-				`[durable-tui] legacy extension selection retired (backup: ${legacyManifestMigration.backupPath}); loading all settings packages; re-disable via /extensions`,
+				`[dip] legacy extension selection retired (backup: ${legacyManifestMigration.backupPath}); loading all settings packages; re-disable via /extensions`,
 			);
 		}
-		console.error(`[durable-tui] extensions: ${enabled.length} loaded, ${all.length - enabled.length} skipped`);
+		console.error(`[dip] extensions: ${enabled.length} loaded, ${all.length - enabled.length} skipped`);
 	} else if (extensionMode === "all") {
 		const all = await readGlobalPackages();
 		const plan = await resolveExtensionBootPlan({ mode: "all", packages: all });
 		appliedExtensionSources = plan.appliedSources;
-		console.error(`[durable-tui] extensions: ${all.length} loaded (disabled list ignored)`);
+		console.error(`[dip] extensions: ${all.length} loaded (disabled list ignored)`);
 	} else {
-		console.error("[durable-tui] extensions: 0 loaded (--no-extensions)");
+		console.error("[dip] extensions: 0 loaded (--no-extensions)");
 	}
 	// Filtered boot (default mode with a non-empty disabled list) turns upstream
 	// discovery off, which under upstream semantics also skips built-in
@@ -537,7 +537,7 @@ export async function main(): Promise<void> {
 		//
 		// Fork layer: resolve next to THIS module. Under `node --import source-resolver`
 		// (the local launcher) the module is main.ts next to these .ts files; in the
-		// released bundle it is durable-tui-runtime.js and the extensions are emitted
+		// released bundle it is dip-runtime.js and the extensions are emitted
 		// as sibling .js. Try the sibling of the running file first, then both
 		// extensions, so one build artifact serves both layouts.
 		extraExtensions: [
@@ -584,7 +584,7 @@ export async function main(): Promise<void> {
 	initTheme(tui.services.settingsManager.getTheme(), true);
 	setCapabilityOverrides(tui.services.settingsManager.getTerminalCapabilityOverrides());
 	for (const diagnostic of tui.services.diagnostics) {
-		if (diagnostic.type !== "info") console.error(`[durable-tui] ${diagnostic.type}: ${diagnostic.message}`);
+		if (diagnostic.type !== "info") console.error(`[dip] ${diagnostic.type}: ${diagnostic.message}`);
 	}
 
 	// The runtime factory serves /new, /sessions, /resume (stock and durable)
@@ -643,7 +643,7 @@ export async function main(): Promise<void> {
 			// Upstream's version check compares this fork's VERSION against the
 			// upstream pi release line and tells users to run `pi update`, which
 			// would reinstall upstream pi. Disable it via the supported env flag and
-			// let DurableTuiInteractiveMode check @aiwayds/pi-durable-tui instead.
+			// let DurableTuiInteractiveMode check @aiwayds/dip instead.
 			process.env.PI_SKIP_VERSION_CHECK = "1";
 			const interactiveMode = new DurableTuiInteractiveMode(
 				runtime,
@@ -681,8 +681,8 @@ function quoteArg(value: string): string {
 
 /**
  * True only when this module is the process entry, not imported (e.g. by
- * tests). Release bundles run main.ts as `durable-tui-runtime.js` behind the
- * `durable-tui.js` launcher, so argv[1] never matches there; that launcher
+ * tests). Release bundles run main.ts as `dip-runtime.js` behind the
+ * `dip.js` launcher, so argv[1] never matches there; that launcher
  * calls the exported main() explicitly instead.
  */
 function isDirectExecution(): boolean {

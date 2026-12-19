@@ -811,8 +811,7 @@ describe("DurableEventAdapter", () => {
 		const next = adapter.translate(
 			view([custom], live({ run: { ...RUN }, generation: { attempt: 1, message: streamed } })),
 		);
-		const partial = (started.events as AnyEvent[]).find((event) => event.type === "message_start")!
-			.message as AnyEvent;
+		const partial = (started.events as AnyEvent[]).find((event) => event.type === "message_start")!.message as AnyEvent;
 		expect(Object.isFrozen(partial)).toBe(false);
 		expect(Object.isFrozen(partial.content)).toBe(false);
 		expect(Object.isFrozen((partial.content as AnyEvent[])[0])).toBe(false);

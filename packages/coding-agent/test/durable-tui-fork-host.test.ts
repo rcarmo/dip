@@ -17,7 +17,7 @@ import {
 	createRuntimeFactory,
 } from "../src/experimental/durable-tui/session-switch-host.ts";
 
-const CWD = "/tmp/pi-durable-tui-fork-host-test/project";
+const CWD = "/tmp/dip-fork-host-test/project";
 const SESSION_ID = "1794385047177-09d86d9f-d724-4a65-9307-b397f4446936";
 const FORK_SEED_AGENT: SeedAgentConfig = {
 	model: { provider: "faux", modelId: "faux-1" },

@@ -108,9 +108,7 @@ describe("rebuildTranscript", () => {
 	});
 
 	test("maps pi.system entries to role system message entries in transcript order", () => {
-		const toolsAdded = [
-			{ name: "bash", description: "Run a command", parameters: { type: "object", properties: {} } },
-		];
+		const toolsAdded = [{ name: "bash", description: "Run a command", parameters: { type: "object", properties: {} } }];
 		const entries = [
 			entry({
 				id: "e1",
@@ -216,9 +214,7 @@ describe("rebuildTranscript", () => {
 		expect(chain.map((item) => item.id)).toEqual(["e1", "e2", "e3", "e4", "e5"]);
 		const systemSections = chain
 			.filter((item) => item.type === "message" && item.message.role === "system")
-			.map((item) =>
-				item.type === "message" && item.message.role === "system" ? item.message.sections : undefined,
-			);
+			.map((item) => (item.type === "message" && item.message.role === "system" ? item.message.sections : undefined));
 		expect(systemSections).toEqual([{ retained: "old" }, { retained: null, fresh: "new" }]);
 
 		// The retained system entry stays on the rebuilt chain but is dropped from
@@ -231,12 +227,10 @@ describe("rebuildTranscript", () => {
 			"user",
 		]);
 		const fresh = context.find((item) => item.type === "message" && item.message.role === "system");
-		expect(fresh?.type === "message" && fresh.message.role === "system" ? fresh.message.sections : undefined).toEqual(
-			{
-				retained: null,
-				fresh: "new",
-			},
-		);
+		expect(fresh?.type === "message" && fresh.message.role === "system" ? fresh.message.sections : undefined).toEqual({
+			retained: null,
+			fresh: "new",
+		});
 	});
 
 	test("output feeds SessionManager.inMemory and reads back through getBranch", () => {
@@ -512,9 +506,7 @@ describe("rebuildTranscript", () => {
 			),
 			deepFreeze(entry({ id: "e1", kind: "pi.user", model: [userMessage("hello")] })),
 			deepFreeze(entry({ id: "e2", kind: "pi.assistant", model: [assistantMessage("hi")] })),
-			deepFreeze(
-				entry({ id: "e3", kind: "tui.custom-entry", data: { customType: "ext.todo", data: { count: 2 } } }),
-			),
+			deepFreeze(entry({ id: "e3", kind: "tui.custom-entry", data: { customType: "ext.todo", data: { count: 2 } } })),
 			deepFreeze(
 				entry({
 					id: "e4",

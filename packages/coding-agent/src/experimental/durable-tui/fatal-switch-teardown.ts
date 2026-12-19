@@ -1,4 +1,4 @@
-// durable-tui: the shared synchronous finisher for fatal switch teardowns
+// dip: the shared synchronous finisher for fatal switch teardowns
 // (a switch failed after teardown AND restoring the previous session failed
 // too — session-switch-host.ts raises it). Every entry mode ends the process
 // through this one finisher:
@@ -90,7 +90,7 @@ export function createFatalSwitchTeardownFinisher(
 		try {
 			options.stop?.();
 		} catch (stopError) {
-			console.error("[durable-tui] fatal teardown terminal restore failed:", stopError);
+			console.error("[dip] fatal teardown terminal restore failed:", stopError);
 		}
 		const text = `${message}\n`;
 		const fallbackFd = primaryFd === 1 ? 2 : 1;
@@ -106,7 +106,7 @@ export function createFatalSwitchTeardownFinisher(
 		try {
 			options.stopBackground?.();
 		} catch (backgroundError) {
-			console.error("[durable-tui] fatal teardown background cleanup failed:", backgroundError);
+			console.error("[dip] fatal teardown background cleanup failed:", backgroundError);
 		}
 		exit(FATAL_SWITCH_TEARDOWN_EXIT_CODE);
 	};

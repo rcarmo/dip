@@ -18,7 +18,7 @@ import {
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-	const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-prompt-parity-"));
+	const dir = mkdtempSync(join(tmpdir(), "dip-prompt-parity-"));
 	tempDirs.push(dir);
 	return dir;
 }
@@ -158,9 +158,9 @@ describe("durable-tui prompt parity", () => {
 			const skill: Skill = {
 				name: "broken",
 				description: "missing file",
-				filePath: "/tmp/pi-durable-tui-prompt-parity-missing/broken.md",
-				baseDir: "/tmp/pi-durable-tui-prompt-parity-missing",
-				sourceInfo: createSyntheticSourceInfo("/tmp/pi-durable-tui-prompt-parity-missing/broken.md", {
+				filePath: "/tmp/dip-prompt-parity-missing/broken.md",
+				baseDir: "/tmp/dip-prompt-parity-missing",
+				sourceInfo: createSyntheticSourceInfo("/tmp/dip-prompt-parity-missing/broken.md", {
 					source: "local",
 				}),
 				disableModelInvocation: false,

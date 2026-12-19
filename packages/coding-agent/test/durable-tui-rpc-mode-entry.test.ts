@@ -168,7 +168,7 @@ describe("rejectRpcFileArgs", () => {
 	});
 
 	it("leaves print mode alone: @file content is accepted there", async () => {
-		const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-rpc-entry-"));
+		const dir = mkdtempSync(join(tmpdir(), "dip-rpc-entry-"));
 		try {
 			const filePath = join(dir, "note.txt");
 			writeFileSync(filePath, "file body");
@@ -273,7 +273,7 @@ describe("runDurableRpcMode", () => {
 		const exitCode = await runDurableRpcMode(runtimeHost as unknown as AgentSessionRuntime);
 
 		expect(exitCode).toBe(1);
-		expect(errorSpy).toHaveBeenCalledWith("durable-tui: rpc mode failed: rpc startup boom");
+		expect(errorSpy).toHaveBeenCalledWith("dip: rpc mode failed: rpc startup boom");
 		expect(dispose).toHaveBeenCalledTimes(1);
 	});
 });

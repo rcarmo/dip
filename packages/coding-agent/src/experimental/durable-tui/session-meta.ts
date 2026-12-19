@@ -1,4 +1,4 @@
-// durable-tui: session identity, naming, and listing (wayfinder ticket 009,
+// dip: session identity, naming, and listing (wayfinder ticket 009,
 // resolution 6, gap 3). Durable has no session metadata API (R1 §3.1 #11/#16),
 // so the app layer owns a `session.json` sidecar next to each session.sqlite:
 // zero coupling to the Experimental durable API, fork-friendly. `/name`
@@ -24,7 +24,7 @@ export interface TuiSessionMeta {
 	title?: string;
 	/** Set when the session was imported from a stable JSONL session (ticket 016). */
 	importedFrom?: DurableTuiSessionSidecarSeed["importedFrom"];
-	/** Set when the session was forked from another durable-tui session (ticket 016). */
+	/** Set when the session was forked from another dip session (ticket 016). */
 	parent?: DurableTuiSessionSidecarSeed["parent"];
 }
 
@@ -97,7 +97,7 @@ async function writeMeta(directory: string, meta: TuiSessionMeta): Promise<void>
 	try {
 		await writeFile(metaPath(directory), `${JSON.stringify(meta, null, "\t")}\n`, "utf-8");
 	} catch (error) {
-		console.error("[durable-tui] session meta write failed:", error);
+		console.error("[dip] session meta write failed:", error);
 	}
 }
 

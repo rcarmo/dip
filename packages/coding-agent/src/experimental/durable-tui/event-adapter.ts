@@ -356,9 +356,7 @@ export class DurableEventAdapter {
 				const delta = block.thinking.slice(current.thinking.length);
 				if (delta.length > 0) {
 					current.thinking = block.thinking;
-					events.push(
-						this.updateEvent({ type: "thinking_delta", contentIndex: index, delta, partial: this.partial }),
-					);
+					events.push(this.updateEvent({ type: "thinking_delta", contentIndex: index, delta, partial: this.partial }));
 				}
 			} else if (block.type === "toolCall" && current.type === "toolCall") {
 				applyToolcallBlock(current, block, index, events, this.partial, (ame) => this.updateEvent(ame));

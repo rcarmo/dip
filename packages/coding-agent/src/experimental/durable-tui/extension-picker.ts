@@ -12,7 +12,7 @@
 // the same directory as the settings package and registers its resources once.
 // Only uninstalled npm specs keep their `npm:` source (temporary install).
 //
-// Manifest: ~/.pi/agent/durable-tui-extensions.json (PI_DURABLE_EXT_CONFIG
+// Manifest: ~/.pi/agent/dip-extensions.json (PI_DURABLE_EXT_CONFIG
 // overrides the path), schema 2:
 //   { "schema": 2, "disabled": string[], "savedAt": string }
 // Disabled keys are the package source strings exactly as written in
@@ -69,7 +69,7 @@ const defaultFs: ExtensionPickerFs = {
 export function extensionManifestPath(): string {
 	const override = process.env.PI_DURABLE_EXT_CONFIG;
 	if (override !== undefined && override !== "") return override;
-	return join(getAgentDir(), "durable-tui-extensions.json");
+	return join(getAgentDir(), "dip-extensions.json");
 }
 
 type ParsedManifest = { kind: "v1" } | { kind: "v2"; disabled: string[] } | { kind: "invalid" };
@@ -141,7 +141,18 @@ async function readDisabledState(
 	fs: ExtensionPickerFs,
 	now: () => Date,
 ): Promise<{ disabled: string[]; migrated: boolean }> {
-	const raw = await fs.readFile(manifestPath).catch(() => undefined);
+	let raw = await fs.readFile(manifestPath).catch(() => undefined);
+	if (
+		raw === undefined &&
+		process.env.PI_DURABLE_EXT_CONFIG === undefined &&
+		manifestPath === extensionManifestPath()
+	) {
+		const oldRaw = await fs.readFile(join(getAgentDir(), "durable-tui-extensions.json")).catch(() => undefined);
+		if (oldRaw !== undefined) {
+			await fs.writeFile(manifestPath, oldRaw).catch(() => undefined);
+			raw = oldRaw;
+		}
+	}
 	if (raw === undefined) return { disabled: [], migrated: false };
 	const manifest = parseManifest(raw);
 	if (manifest.kind === "v1") {
@@ -151,7 +162,7 @@ async function readDisabledState(
 			await rewriteLegacyManifest(manifestPath, raw, fs, now);
 			return { disabled: [], migrated: true };
 		} catch (error) {
-			console.error("[durable-tui] failed to migrate v1 extensions manifest:", error);
+			console.error("[dip] failed to migrate v1 extensions manifest:", error);
 			return { disabled: [], migrated: false };
 		}
 	}

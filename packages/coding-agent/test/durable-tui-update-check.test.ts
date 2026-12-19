@@ -15,7 +15,7 @@ let cachePath = "";
 beforeEach(async () => {
 	allowNetwork();
 	root = await mkdtemp(join(tmpdir(), "pi-durable-update-check-"));
-	cachePath = join(root, "durable-tui-update-check.json");
+	cachePath = join(root, "dip-update-check.json");
 });
 
 afterEach(async () => {
@@ -32,11 +32,10 @@ describe("checkForDurableTuiUpdate", () => {
 
 		expect(update).toEqual({
 			version: "0.14.0",
-			notice:
-				"New version 0.14.0 is available. Download from: https://github.com/fan56/pi-durable-tui/releases/tag/v0.14.0",
+			notice: "New version 0.14.0 is available. Download from: https://github.com/rcarmo/dip/releases/tag/v0.14.0",
 		});
-		expect(update?.notice).toContain("Download from: https://github.com/fan56/pi-durable-tui/releases/tag/v0.14.0");
-		expect(DURABLE_TUI_LATEST_URL).toBe("https://api.github.com/repos/fan56/pi-durable-tui/releases/latest");
+		expect(update?.notice).toContain("Download from: https://github.com/rcarmo/dip/releases/tag/v0.14.0");
+		expect(DURABLE_TUI_LATEST_URL).toBe("https://api.github.com/repos/rcarmo/dip/releases/latest");
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		const call = fetchMock.mock.calls[0];
 		expect(call).toBeDefined();
@@ -110,7 +109,7 @@ describe("checkForDurableTuiUpdate", () => {
 
 	test("formats the fork update notice", () => {
 		expect(formatDurableTuiUpdateNotice("1.2.3")).toBe(
-			"New version 1.2.3 is available. Download from: https://github.com/fan56/pi-durable-tui/releases/tag/v1.2.3",
+			"New version 1.2.3 is available. Download from: https://github.com/rcarmo/dip/releases/tag/v1.2.3",
 		);
 	});
 });

@@ -25,7 +25,7 @@ project_tmp_base() {
 	fi
 }
 
-project_tmp="$(project_tmp_base)/pi-durable-tui"
+project_tmp="$(project_tmp_base)/dip"
 stage="${1:-$project_tmp/stage/source}"
 if [[ "$stage" != /* ]]; then
 	stage="$project_tmp/$stage"

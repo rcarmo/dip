@@ -82,9 +82,11 @@ describe("planFork", () => {
 		expect(plan.compaction).toEqual({ summary: "Key points.", timestamp: 5000, firstKeptIndex: 0 });
 		expect(plan.keptCount).toBe(3);
 		expect(kinds(plan.entries)).toEqual(["pi.user", "pi.assistant", "pi.user"]);
-		expect(plan.entries.map((item) => (item.model?.[0] as { content: { text: string }[] }).content[0]!.text)).toEqual(
-			["old question", "old answer", "retained question"],
-		);
+		expect(plan.entries.map((item) => (item.model?.[0] as { content: { text: string }[] }).content[0]!.text)).toEqual([
+			"old question",
+			"old answer",
+			"retained question",
+		]);
 		expect(plan.empty).toBe(false);
 		expectNoSkips(plan.skipped);
 	});
@@ -108,9 +110,11 @@ describe("planFork", () => {
 		expect(plan.compaction).toEqual({ summary: "Key points.", timestamp: 5000, firstKeptIndex: 0 });
 		expect(plan.keptCount).toBe(2);
 		expect(kinds(plan.entries)).toEqual(["pi.user", "pi.assistant", "pi.user"]);
-		expect(plan.entries.map((item) => (item.model?.[0] as { content: { text: string }[] }).content[0]!.text)).toEqual(
-			["retained question", "retained answer", "after compaction"],
-		);
+		expect(plan.entries.map((item) => (item.model?.[0] as { content: { text: string }[] }).content[0]!.text)).toEqual([
+			"retained question",
+			"retained answer",
+			"after compaction",
+		]);
 		expect(plan.skipped.unknownKind).toBe(1);
 	});
 
@@ -238,9 +242,7 @@ describe("planFork", () => {
 			entry({
 				id: 3,
 				kind: "pi.tool-result",
-				model: [
-					{ role: "toolResult", content: [], toolCallId: "tc1", toolName: "bash", isError: false, timestamp: 2 },
-				],
+				model: [{ role: "toolResult", content: [], toolCallId: "tc1", toolName: "bash", isError: false, timestamp: 2 }],
 				data: { diagnostics },
 			}),
 		];

@@ -8,12 +8,12 @@ import { dirname, join } from "node:path";
 import { getAgentDir, VERSION } from "../../config.ts";
 import { isNewerPackageVersion } from "../../utils/version-check.ts";
 
-export const DURABLE_TUI_RELEASES_URL = "https://github.com/fan56/pi-durable-tui/releases";
-export const DURABLE_TUI_LATEST_URL = "https://api.github.com/repos/fan56/pi-durable-tui/releases/latest";
+export const DURABLE_TUI_RELEASES_URL = "https://github.com/rcarmo/dip/releases";
+export const DURABLE_TUI_LATEST_URL = "https://api.github.com/repos/rcarmo/dip/releases/latest";
 
 const DEFAULT_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_TIMEOUT_MS = 4000;
-const CACHE_FILE_NAME = "durable-tui-update-check.json";
+const CACHE_FILE_NAME = "dip-update-check.json";
 
 export interface DurableTuiUpdate {
 	version: string;
@@ -29,7 +29,7 @@ export interface DurableTuiUpdateCheckOptions {
 	timeoutMs?: number;
 	now?: () => number;
 	fetchImpl?: typeof fetch;
-	/** Cache file path; defaults to `<agentDir>/durable-tui-update-check.json`. */
+	/** Cache file path; defaults to `<agentDir>/dip-update-check.json`. */
 	cachePath?: string;
 }
 
@@ -80,7 +80,7 @@ async function fetchLatestVersion(
 		const response = await fetchImpl(DURABLE_TUI_LATEST_URL, {
 			headers: {
 				accept: "application/json",
-				"User-Agent": `pi-durable-tui/${currentVersion}`,
+				"User-Agent": `dip/${currentVersion}`,
 			},
 			signal: AbortSignal.timeout(timeoutMs),
 		});
@@ -99,7 +99,7 @@ async function fetchLatestVersion(
 }
 
 /**
- * Checks GitHub Releases for a newer pi-durable-tui release. Returns
+ * Checks GitHub Releases for a newer dip release. Returns
  * undefined when already current, offline, skipped, or when the lookup fails
  * (including a 404 while the package does not exist yet).
  */

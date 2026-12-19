@@ -1,4 +1,4 @@
-// durable-tui: pending-namespace sync (ticket 020 A-WP5b / G5b). Covers the
+// dip: pending-namespace sync (ticket 020 A-WP5b / G5b). Covers the
 // inline factory (reads `pi.getPendingNamespaces()` inside the runtime, C-3),
 // the shared holder (D-5a mapping, change dedupe, `ready`-settle propagation),
 // and the tool bridge's `namespaces` declaration (pending: true until the

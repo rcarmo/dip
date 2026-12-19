@@ -35,7 +35,7 @@ export function tuiSessionsRoot(cwd: string): string {
 	return join(
 		getAgentDir(),
 		"experimental",
-		"durable-tui-sessions",
+		"dip-sessions",
 		createHash("sha256").update(normalizeSessionCwd(cwd)).digest("hex").slice(0, 24),
 	);
 }
@@ -43,7 +43,7 @@ export function tuiSessionsRoot(cwd: string): string {
 let legacySessionsMigrated = false;
 /**
  * One-time move of the pre-rename sessions tree (durable-p1-sessions →
- * durable-tui-sessions). Same-volume rename keeps open sqlite fds valid, so a
+ * dip-sessions). Same-volume rename keeps open sqlite fds valid, so a
  * still-running old process keeps writing into the moved files. Idempotent:
  * skipped once done or when the legacy root is gone.
  */
@@ -51,11 +51,16 @@ export function migrateLegacySessionsRoot(): void {
 	if (legacySessionsMigrated) return;
 	legacySessionsMigrated = true;
 	const experimental = join(getAgentDir(), "experimental");
-	const legacy = join(experimental, "durable-p1-sessions");
-	const current = join(experimental, "durable-tui-sessions");
+	const legacyRoots = [join(experimental, "durable-tui-sessions"), join(experimental, "durable-p1-sessions")];
+	const current = join(experimental, "dip-sessions");
 	try {
-		if (statSync(legacy).isDirectory() && !existsSync(current)) {
-			renameSync(legacy, current);
+		if (!existsSync(current)) {
+			for (const legacy of legacyRoots) {
+				if (statSync(legacy).isDirectory()) {
+					renameSync(legacy, current);
+					break;
+				}
+			}
 		}
 	} catch {
 		// Best-effort: a locked/moving tree just means the next boot retries.
@@ -77,7 +82,7 @@ export async function selectTuiSession(cwdInput: string, continueSession: boolea
 			.map((entry) => entry.name)
 			.sort()
 			.at(-1);
-		if (!newest) throw new Error(`No durable-tui session exists for ${cwd}`);
+		if (!newest) throw new Error(`No dip session exists for ${cwd}`);
 		directory = join(root, newest);
 	} else {
 		directory = join(root, `${String(Date.now()).padStart(13, "0")}-${randomUUID()}`);
@@ -91,7 +96,7 @@ export async function selectTuiSession(cwdInput: string, continueSession: boolea
 export async function selectTuiSessionById(cwdInput: string, sessionId: string): Promise<TuiSessionLocation> {
 	const cwd = await realpath(resolve(cwdInput));
 	if (!/^\d{13}-[0-9a-f-]{36}$/u.test(sessionId)) {
-		throw new Error(`durable-tui: invalid session id ${sessionId}`);
+		throw new Error(`dip: invalid session id ${sessionId}`);
 	}
 	const directory = join(tuiSessionsRoot(cwd), sessionId);
 	if (
@@ -99,7 +104,7 @@ export async function selectTuiSessionById(cwdInput: string, sessionId: string):
 			.then(() => true)
 			.catch(() => false))
 	) {
-		throw new Error(`durable-tui: no session ${sessionId} for ${cwd}`);
+		throw new Error(`dip: no session ${sessionId} for ${cwd}`);
 	}
 	return lockLocation(cwd, directory, false);
 }
@@ -109,12 +114,12 @@ const SESSION_PARTITION_ID = /^[0-9a-f]{24}$/u;
 
 /**
  * Delete a session directory this process created, after its lock is released
- * (ticket 016 §4.0). Refuses anything outside the durable-tui-sessions root,
+ * (ticket 016 §4.0). Refuses anything outside the dip-sessions root,
  * any directory whose name is not a session id, and any existing location.
  */
 export async function discardCreatedLocation(location: TuiSessionLocation): Promise<void> {
 	if (!location.created) return;
-	const root = join(getAgentDir(), "experimental", "durable-tui-sessions");
+	const root = join(getAgentDir(), "experimental", "dip-sessions");
 	const directory = resolve(location.directory);
 	const relativePath = relative(root, directory);
 	const segments = relativePath.split(sep);
@@ -128,9 +133,7 @@ export async function discardCreatedLocation(location: TuiSessionLocation): Prom
 		!SESSION_DIRECTORY_ID.test(segments[1] ?? "") ||
 		segments[1] !== location.id
 	) {
-		throw new Error(
-			`durable-tui: refusing to discard session directory outside the sessions root: ${location.directory}`,
-		);
+		throw new Error(`dip: refusing to discard session directory outside the sessions root: ${location.directory}`);
 	}
 	await rm(directory, { recursive: true, force: true });
 }

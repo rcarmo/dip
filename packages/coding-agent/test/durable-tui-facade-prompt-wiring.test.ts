@@ -40,9 +40,9 @@ const h = vi.hoisted(() => ({
 	systemPrompt: undefined as string | undefined,
 	appendSystemPrompt: [] as string[],
 	location: {
-		cwd: "/tmp/pi-durable-tui-facade-prompt-wiring/project",
-		directory: "/tmp/pi-durable-tui-facade-prompt-wiring/session",
-		database: "/tmp/pi-durable-tui-facade-prompt-wiring/session/session.sqlite",
+		cwd: "/tmp/dip-facade-prompt-wiring/project",
+		directory: "/tmp/dip-facade-prompt-wiring/session",
+		database: "/tmp/dip-facade-prompt-wiring/session/session.sqlite",
 		id: "location-1",
 		created: true,
 		release: vi.fn(async () => undefined),
@@ -129,7 +129,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	// Keep context files and skills deterministic: point the agent dir at an empty temp directory, and give the
 	// session a real cwd so the real prompt load reads an empty project.
-	const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-facade-prompt-wiring-"));
+	const dir = mkdtempSync(join(tmpdir(), "dip-facade-prompt-wiring-"));
 	tempDirs.push(dir);
 	h.location.cwd = dir;
 	h.registry = undefined;

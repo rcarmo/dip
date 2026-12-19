@@ -1,4 +1,4 @@
-// durable-tui: slice a parent's active entries into a fork plan (ticket 016
+// dip: slice a parent's active entries into a fork plan (ticket 016
 // §4.2.3, WP3b).
 //
 // The cut is by array index in the active view, never by numeric entry id:
@@ -52,8 +52,7 @@ export interface ForkPlanError {
 
 /** Structured fork planning outcome; no bare throws for expected refusals. */
 export type ForkPlanResult =
-	| { readonly ok: true; readonly plan: ForkPlan }
-	| { readonly ok: false; readonly error: ForkPlanError };
+	{ readonly ok: true; readonly plan: ForkPlan } | { readonly ok: false; readonly error: ForkPlanError };
 
 function emptySkipped(): Record<SkipReason, number> {
 	return {
@@ -119,8 +118,7 @@ interface MappedEntry {
 }
 
 type MapOutcome =
-	| { readonly ok: true; readonly mapped: MappedEntry }
-	| { readonly ok: false; readonly reason: SkipReason };
+	{ readonly ok: true; readonly mapped: MappedEntry } | { readonly ok: false; readonly reason: SkipReason };
 
 function unknown(): MapOutcome {
 	return { ok: false, reason: "unknownKind" };
@@ -300,10 +298,7 @@ export function planFork(
 		return fail("entryNotFound", `Entry ${cutEntryId} is not in the active view`);
 	}
 	if (position === "before" && cutEntry.kind !== "pi.user") {
-		return fail(
-			"beforeNotUserMessage",
-			`Cannot fork before entry ${cutEntryId}: kind ${cutEntry.kind} is not pi.user`,
-		);
+		return fail("beforeNotUserMessage", `Cannot fork before entry ${cutEntryId}: kind ${cutEntry.kind} is not pi.user`);
 	}
 	const slice = viewEntries.slice(0, position === "at" ? cutIndex + 1 : cutIndex);
 	const built = buildSlice(slice);

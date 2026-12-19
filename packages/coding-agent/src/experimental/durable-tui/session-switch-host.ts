@@ -1,4 +1,4 @@
-// durable-tui: the runtime factory behind /sessions, /resume, /import and
+// dip: the runtime factory behind /sessions, /resume, /import and
 // /fork (ticket 016 §4.0, §4.1.6/4.1.7, §4.2.4; WP6b).
 //
 // Every switch resolves one branch from the one-shot seam token, the session
@@ -37,9 +37,9 @@ const CARRIER_SUFFIX = "/carrier.jsonl";
 const SESSION_ID_PATTERN = /^\d{13}-[0-9a-f-]{36}$/u;
 
 export const NON_DURABLE_SWITCH_ERROR =
-	"durable-tui: switching to non-durable sessions is not supported here — use /sessions to pick a durable session";
-export const CROSS_STORE_FORK_ERROR = "durable-tui: cross-store fork is not supported yet (planned)";
-export const EMPTY_IMPORT_ERROR = "durable-tui: the selected session has no importable content";
+	"dip: switching to non-durable sessions is not supported here — use /sessions to pick a durable session";
+export const CROSS_STORE_FORK_ERROR = "dip: cross-store fork is not supported yet (planned)";
+export const EMPTY_IMPORT_ERROR = "dip: the selected session has no importable content";
 
 /** Needle the fork layer entry uses to recognize the fatal teardown message. */
 export const FATAL_SWITCH_TEARDOWN_MARKER = "the previous session could not be restored after a failed switch";
@@ -62,7 +62,7 @@ export function fatalSwitchTeardownError(
 	const fallbackReason = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
 	const locationId = previous.locationId;
 	const message = [
-		`durable-tui: ${FATAL_SWITCH_TEARDOWN_MARKER} — exiting.`,
+		`dip: ${FATAL_SWITCH_TEARDOWN_MARKER} — exiting.`,
 		`What happened: the ${label} switch failed (${switchReason}), and reopening the previous session ${locationId} failed too (${fallbackReason}).`,
 		"No data was lost: the previous session is closed but intact on disk.",
 		`To recover: run this command again with --session ${locationId} from this directory.`,
@@ -97,7 +97,7 @@ export function reportFatalSwitchTeardown(message: string): void {
 		try {
 			handler(message);
 		} catch (error) {
-			console.error("[durable-tui] fatal teardown handler failed:", error);
+			console.error("[dip] fatal teardown handler failed:", error);
 			process.exit(1);
 		}
 	}, 0);
@@ -251,11 +251,11 @@ export function createRuntimeFactory(deps: SessionSwitchHostDeps): CreateAgentSe
 			) {
 				const detail = result.error === undefined ? "" : ` — ${result.error}`;
 				console.error(
-					`[durable-tui] import copy cleanup skipped (${result.reason ?? "unknown"}): ${result.path ?? token.resolvedTargetPath}${detail}`,
+					`[dip] import copy cleanup skipped (${result.reason ?? "unknown"}): ${result.path ?? token.resolvedTargetPath}${detail}`,
 				);
 			}
 		} catch (error) {
-			console.error("[durable-tui] import copy cleanup failed:", error);
+			console.error("[dip] import copy cleanup failed:", error);
 		}
 	};
 
@@ -382,13 +382,13 @@ export function createRuntimeFactory(deps: SessionSwitchHostDeps): CreateAgentSe
 							await created.discardCreated?.();
 						}
 					} catch (discardError) {
-						console.error("[durable-tui] discarding created session failed:", discardError);
+						console.error("[dip] discarding created session failed:", discardError);
 					}
 				} else {
 					try {
 						await created.close();
 					} catch (closeError) {
-						console.error("[durable-tui] closing failed switch facade failed:", closeError);
+						console.error("[dip] closing failed switch facade failed:", closeError);
 					}
 				}
 				created = undefined;
@@ -504,7 +504,7 @@ function branchLabel(token: PendingSwitch | undefined, branch: SwitchBranch): st
 
 function fallbackWarning(label: string, error: unknown, locationId: string): string {
 	const reason = error instanceof Error ? error.message : String(error);
-	return `durable-tui: ${label} failed (${reason}); restored the previous session ${locationId}. Next step: fix the cause and retry the switch.`;
+	return `dip: ${label} failed (${reason}); restored the previous session ${locationId}. Next step: fix the cause and retry the switch.`;
 }
 
 function importSidecar(plan: ImportPlan): DurableTuiSessionSidecarSeed {

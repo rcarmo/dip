@@ -30,7 +30,7 @@ const THINK_PANEL_COMMAND: CommandLike = {
 	sourceInfo: { path: "/home/user/repo/pi-think-panel/extensions/pi-think-panel.ts" },
 };
 
-const CONFIG_NAME = "durable-tui-activity.json";
+const CONFIG_NAME = "dip-activity.json";
 
 function configPath(): string {
 	return join(process.env.PI_CODING_AGENT_DIR!, CONFIG_NAME);
@@ -65,7 +65,7 @@ function harness(settings: Record<string, unknown>, options: { commands?: Comman
 	let widget: WidgetFactory | undefined;
 	const ctx = {
 		mode: "tui",
-		cwd: "/tmp/pi-durable-tui-activity-test/project",
+		cwd: "/tmp/pi-dip-activity-test/project",
 		ui: {
 			setWidget: (_key: string, factory: WidgetFactory) => {
 				widget = factory;

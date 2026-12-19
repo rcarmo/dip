@@ -346,7 +346,7 @@ describe("resolveSiblingExtensionPath", () => {
 			expect(resolveSiblingExtensionPath("./other-extension", moduleUrl)).toBe(jsPath);
 
 			expect(() => resolveSiblingExtensionPath("./missing", moduleUrl)).toThrow(
-				"durable-tui: cannot locate the bundled extension ./missing.{ts,js}",
+				"dip: cannot locate the bundled extension ./missing.{ts,js}",
 			);
 		} finally {
 			await rm(dir, { recursive: true, force: true });
@@ -427,7 +427,7 @@ describe("runDurablePrintMode", () => {
 			});
 
 			expect(exitCode).toBe(1);
-			expect(errorSpy).toHaveBeenCalledWith("durable-tui: print mode failed: dispose failed");
+			expect(errorSpy).toHaveBeenCalledWith("dip: print mode failed: dispose failed");
 		} finally {
 			// runPrintMode skips signal cleanup when disposal throws.
 			for (const listener of process.listeners("SIGTERM")) {

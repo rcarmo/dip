@@ -27,9 +27,9 @@ const h = vi.hoisted(() => ({
 	harness: undefined as unknown,
 	services: undefined as unknown,
 	location: {
-		cwd: "/tmp/pi-durable-tui-facade-seam-test/project",
-		directory: "/tmp/pi-durable-tui-facade-seam-test/session",
-		database: "/tmp/pi-durable-tui-facade-seam-test/session/session.sqlite",
+		cwd: "/tmp/dip-facade-seam-test/project",
+		directory: "/tmp/dip-facade-seam-test/session",
+		database: "/tmp/dip-facade-seam-test/session/session.sqlite",
 		id: "location-1",
 		created: true,
 		release: vi.fn(async () => undefined),

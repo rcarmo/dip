@@ -49,7 +49,7 @@ describe("--version", () => {
 		const result = await runEntry(["--version"]);
 
 		expect(result.code).toBe(0);
-		expect(result.stdout).toBe(`pi-durable-tui ${VERSION}\n`);
+		expect(result.stdout).toBe(`dip ${VERSION}\n`);
 		expect(result.stderr).toBe("");
 	});
 
@@ -57,7 +57,7 @@ describe("--version", () => {
 		const result = await runEntry(["-p", "hello", "-v"]);
 
 		expect(result.code).toBe(0);
-		expect(result.stdout).toBe(`pi-durable-tui ${VERSION}\n`);
+		expect(result.stdout).toBe(`dip ${VERSION}\n`);
 		expect(result.stderr).toBe("");
 	});
 });

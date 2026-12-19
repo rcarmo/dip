@@ -1,4 +1,4 @@
-// durable-tui: one-shot switch tokens on the __durableTui seam and the /import
+// dip: one-shot switch tokens on the __durableTui seam and the /import
 // copy cleanup (ticket 016 §4.0.1, §4.1.6, WP6a).
 
 import { rm } from "node:fs/promises";

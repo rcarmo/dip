@@ -1,4 +1,4 @@
-// durable-tui: contract types for ticket 016 (/resume import, /import, /fork).
+// dip: contract types for ticket 016 (/resume import, /import, /fork).
 // Types only: no runtime values. Every WP implements against these shapes.
 //
 // Plan shape (ticket 016 §4.0-§4.2):
@@ -395,11 +395,7 @@ export type PlanForkFn = (viewEntries: readonly EntryRecord[], cutEntryId: strin
 export type FindImportedByHashFn = (root: string, contentHash: string) => Promise<TuiSessionSummary | undefined>;
 
 export type RemoveImportCopyReason =
-	| "empty-path"
-	| "destination-existed"
-	| "outside-session-dir"
-	| "source-file"
-	| "remove-failed";
+	"empty-path" | "destination-existed" | "outside-session-dir" | "source-file" | "remove-failed";
 
 /** Outcome of one /import copy cleanup attempt (§4.1.6, WP6a). */
 export interface RemoveImportCopyResult {

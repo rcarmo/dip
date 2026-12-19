@@ -1,4 +1,4 @@
-// durable-tui session directory locks.
+// dip session directory locks.
 //
 // Replaces proper-lockfile here: its options are normalized in ways that
 // cannot be made safe for us — `stale` is clamped to >=2000ms (another
@@ -86,7 +86,7 @@ export async function lockSessionDirectory(directory: string, retries = 0): Prom
 			if (warnedLost) return;
 			warnedLost = true;
 			console.error(
-				`[durable-tui] session lock directory vanished (${lockDir}) — continuing without lock protection; another process may write concurrently`,
+				`[dip] session lock directory vanished (${lockDir}) — continuing without lock protection; another process may write concurrently`,
 			);
 		});
 	}, LOCK_REFRESHER_MS);

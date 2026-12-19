@@ -1,4 +1,4 @@
-# Release: build Bun 1.5 AOT executables for each supported platform and attach
+# Release dip: build Bun 1.5 AOT executables for each supported platform and attach
 # them to a GitHub Release when a matching v* tag is pushed.
 name: Release
 
@@ -73,11 +73,11 @@ jobs:
       - name: Smoke-test the linux executable
         run: |
           set -euo pipefail
-          stage="$RUNNER_TEMP/pi-durable-tui/smoke"
+          stage="$RUNNER_TEMP/dip/smoke"
           mkdir -p "$stage/home" "$stage/work" "$stage/bin"
-          archive=("$RUNNER_TEMP/pi-durable-tui/release"/pi-durable-tui-*-linux-x64.tar.gz)
+          archive=("$RUNNER_TEMP/dip/release"/dip-*-linux-x64.tar.gz)
           tar -xzf "${archive[0]}" -C "$stage/bin"
-          binary=("$stage/bin"/pi-durable-tui-*)
+          binary=("$stage/bin"/dip-*)
           cd "$stage/work"
           HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --help
           HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --list
@@ -85,7 +85,7 @@ jobs:
       - name: Checksums
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/pi-durable-tui/release"
+          cd "$RUNNER_TEMP/dip/release"
           sha256sum ./*.tar.gz > SHA256SUMS
           cat SHA256SUMS
 
@@ -93,8 +93,8 @@ jobs:
         with:
           name: release-assets
           path: |
-            ${{ runner.temp }}/pi-durable-tui/release/*.tar.gz
-            ${{ runner.temp }}/pi-durable-tui/release/SHA256SUMS
+            ${{ runner.temp }}/dip/release/*.tar.gz
+            ${{ runner.temp }}/dip/release/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
 
@@ -124,7 +124,7 @@ jobs:
             gh release upload "$TAG" release-assets/* --clobber
           else
             gh release create "$TAG" release-assets/* \
-              --title "pi-durable-tui $VERSION (experimental)" \
+              --title "dip $VERSION (experimental)" \
               --notes-file .github/release-notes.md \
               --prerelease
           fi

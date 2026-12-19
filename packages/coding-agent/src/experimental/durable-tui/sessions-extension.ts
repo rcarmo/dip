@@ -1,4 +1,4 @@
-// durable-tui: the "/sessions" command — the durable session picker (v0.4).
+// dip: the "/sessions" command — the durable session picker (v0.4).
 // The stock /resume selector lists stable JSONL sessions and switches through
 // SessionManager.open, which cannot see durable SQLite sessions; this command
 // lists our session.json sidecars instead and switches by passing a carrier

@@ -1,4 +1,4 @@
-// durable-tui: gate session switches and forks BEFORE AgentSessionRuntime
+// dip: gate session switches and forks BEFORE AgentSessionRuntime
 // tears the live session down (ticket 016 §4.1.6, §4.1.7, §4.2.4, §4.3).
 //
 // AgentSessionRuntime.switchSession()/fork() call teardownCurrent() first and
@@ -30,31 +30,31 @@ import { FATAL_SWITCH_TEARDOWN_ERROR_CODE, reportFatalSwitchTeardown } from "./s
 import { durableIdFromCarrierPath } from "./sessions-extension.ts";
 
 export const FORK_UNAVAILABLE_NOTICE =
-	"durable-tui: fork is not available — no durable session is open (staying in the current session)";
+	"dip: fork is not available — no durable session is open (staying in the current session)";
 export const FORK_ENTRY_NOT_FOUND_NOTICE =
-	"durable-tui: cannot fork — that message is not in the current session; open /fork again and pick a listed message (staying in the current session)";
+	"dip: cannot fork — that message is not in the current session; open /fork again and pick a listed message (staying in the current session)";
 export const FORK_BEFORE_NOT_USER_NOTICE =
-	"durable-tui: cannot fork before that entry — /fork only branches before user messages; pick a user message, or use /clone to branch at the current leaf (staying in the current session)";
+	"dip: cannot fork before that entry — /fork only branches before user messages; pick a user message, or use /clone to branch at the current leaf (staying in the current session)";
 export const TREE_UNSUPPORTED_NOTICE =
-	"durable-tui: tree navigation is not supported — use /fork to branch from a message, or /new for a fresh session (staying in the current session)";
+	"dip: tree navigation is not supported — use /fork to branch from a message, or /new for a fresh session (staying in the current session)";
 export const TREE_FORKED_NOTICE =
-	"durable-tui: tree navigation forked a new session at the selected message and switched to it (the original session is preserved)";
+	"dip: tree navigation forked a new session at the selected message and switched to it (the original session is preserved)";
 export const TREE_FORK_ROLLED_BACK_NOTICE =
-	"durable-tui: tree navigation failed — staying in the current session (see the fork warning above)";
+	"dip: tree navigation failed — staying in the current session (see the fork warning above)";
 export const TREE_ENTRY_NOT_FOUND_NOTICE =
-	"durable-tui: cannot navigate — that message is not in the current session; open /tree again and pick a listed message (staying in the current session)";
+	"dip: cannot navigate — that message is not in the current session; open /tree again and pick a listed message (staying in the current session)";
 // Upstream wording (AgentSession.navigateTree's in-flight guards), extended
 // with the staying note so the user knows the session is untouched.
 export const TREE_STREAMING_NOTICE =
-	"durable-tui: wait for the current response to finish before navigating the session tree (staying in the current session)";
+	"dip: wait for the current response to finish before navigating the session tree (staying in the current session)";
 export const TREE_COMPACTING_NOTICE =
-	"durable-tui: wait for the current compaction or tree navigation to finish before navigating the session tree (staying in the current session)";
+	"dip: wait for the current compaction or tree navigation to finish before navigating the session tree (staying in the current session)";
 export const RESUME_IMPORT_CONFIRM_TITLE = "Import stock session";
 export const RESUME_IMPORT_CONFIRM_MESSAGE =
 	"This is a stock pi session. Import a durable copy and switch to it? The original session file will not be modified.";
-export const RESUME_IMPORT_CANCELLED_NOTICE = "durable-tui: import cancelled — staying in the current session";
+export const RESUME_IMPORT_CANCELLED_NOTICE = "dip: import cancelled — staying in the current session";
 export const RESUME_CONFIRM_UNAVAILABLE_NOTICE =
-	"durable-tui: cannot confirm the import without the TUI — staying in the current session";
+	"dip: cannot confirm the import without the TUI — staying in the current session";
 
 /**
  * Target whose stored cwd was missing on the previous event. The upstream
@@ -87,10 +87,7 @@ export default function sessionGuardExtension(pi: ExtensionAPI): void {
 		} catch (error) {
 			clearPendingSwitch();
 			const detail = error instanceof Error ? error.message : String(error);
-			notify(
-				ctx,
-				`durable-tui: could not read the current session settings (${detail}) — staying in the current session`,
-			);
+			notify(ctx, `dip: could not read the current session settings (${detail}) — staying in the current session`);
 			return { cancel: true };
 		}
 		setPendingSwitch({ kind: "fork", plan, ...(seedAgent === undefined ? {} : { seedAgent }) });
@@ -163,7 +160,7 @@ export default function sessionGuardExtension(pi: ExtensionAPI): void {
 						ui.setEditorText(outcome.editorText);
 					}
 				} catch (prefillError) {
-					console.error("[durable-tui] tree editor prefill failed:", prefillError);
+					console.error("[dip] tree editor prefill failed:", prefillError);
 				}
 				// Approximation notice: upstream /tree truncates in place, here the
 				// user has entered a new session and the original is intact.
@@ -213,7 +210,7 @@ export default function sessionGuardExtension(pi: ExtensionAPI): void {
 			clearPendingSwitch();
 			awaitingMissingCwdRetry = undefined;
 			const detail = error instanceof Error ? error.message : String(error);
-			notify(ctx, `durable-tui: could not prepare the session switch (${detail}) — staying in the current session`);
+			notify(ctx, `dip: could not prepare the session switch (${detail}) — staying in the current session`);
 			return { cancel: true };
 		}
 	});
@@ -250,7 +247,7 @@ async function handleResumeTarget(targetPath: string, ctx: ExtensionContext): Pr
 		awaitingMissingCwdRetry = undefined;
 		notify(
 			ctx,
-			`durable-tui: cannot read ${targetPath} — check the path and its permissions, then try /resume again (staying in the current session)`,
+			`dip: cannot read ${targetPath} — check the path and its permissions, then try /resume again (staying in the current session)`,
 		);
 		return { cancel: true };
 	}
@@ -261,12 +258,12 @@ async function handleResumeTarget(targetPath: string, ctx: ExtensionContext): Pr
 		if (plan.source.id === "" && plan.source.cwd === "" && plan.source.createdAt === "") {
 			notify(
 				ctx,
-				`durable-tui: ${targetPath} is not a valid pi session file (missing session header) — pick another session with /resume (staying in the current session)`,
+				`dip: ${targetPath} is not a valid pi session file (missing session header) — pick another session with /resume (staying in the current session)`,
 			);
 		} else {
 			notify(
 				ctx,
-				`durable-tui: ${targetPath} has no messages to import — pick another session with /resume (staying in the current session)`,
+				`dip: ${targetPath} has no messages to import — pick another session with /resume (staying in the current session)`,
 			);
 		}
 		return { cancel: true };
@@ -360,7 +357,7 @@ function deferredNotify(
 		try {
 			notifyUi(captured, message, type);
 		} catch (error) {
-			console.error("[durable-tui] tree notice failed:", error);
+			console.error("[dip] tree notice failed:", error);
 		}
 	}, 0);
 }
@@ -380,13 +377,13 @@ function forkFailureNotice(error: unknown): string {
 	if (code === "entryNotFound") return FORK_ENTRY_NOT_FOUND_NOTICE;
 	if (code === "beforeNotUserMessage") return FORK_BEFORE_NOT_USER_NOTICE;
 	const detail = error instanceof Error ? error.message : String(error);
-	return `durable-tui: could not fork (${detail}) — staying in the current session`;
+	return `dip: could not fork (${detail}) — staying in the current session`;
 }
 
 function treeFailureNotice(error: unknown): string {
 	if (errorCode(error) === "entryNotFound") return TREE_ENTRY_NOT_FOUND_NOTICE;
 	const detail = error instanceof Error ? error.message : String(error);
-	return `durable-tui: could not fork at the selected message (${detail}) — staying in the current session`;
+	return `dip: could not fork at the selected message (${detail}) — staying in the current session`;
 }
 
 function errorCode(error: unknown): unknown {

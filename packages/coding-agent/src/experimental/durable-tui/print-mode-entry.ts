@@ -1,4 +1,4 @@
-// Non-interactive entry for durable-tui: parse upstream print/rpc-mode
+// Non-interactive entry for dip: parse upstream print/rpc-mode
 // arguments and run them through upstream runPrintMode / runRpcMode on the
 // durable AgentSessionRuntime.
 //
@@ -119,7 +119,7 @@ export function resolveSiblingExtensionPath(
 		const candidate = fileURLToPath(new URL(`${relativeBase}${extension}`, moduleUrl));
 		if (exists(candidate)) return candidate;
 	}
-	throw new Error(`durable-tui: cannot locate the bundled extension ${relativeBase}.{ts,js}`);
+	throw new Error(`dip: cannot locate the bundled extension ${relativeBase}.{ts,js}`);
 }
 
 /** Pull --with-extensions out of argv before upstream parsing; stop at `--`. */
@@ -192,7 +192,7 @@ export async function runDurablePrintMode(
 		return await runPrintMode(runtimeHost, options);
 	} catch (error: unknown) {
 		const message = error instanceof Error ? error.message : String(error);
-		console.error(`durable-tui: print mode failed: ${message}`);
+		console.error(`dip: print mode failed: ${message}`);
 		return 1;
 	}
 }
@@ -226,12 +226,12 @@ export async function runDurableRpcMode(runtimeHost: AgentSessionRuntime): Promi
 		return await runRpcMode(runtimeHost);
 	} catch (error: unknown) {
 		const message = error instanceof Error ? error.message : String(error);
-		console.error(`durable-tui: rpc mode failed: ${message}`);
+		console.error(`dip: rpc mode failed: ${message}`);
 		try {
 			await runtimeHost.dispose();
 		} catch (disposeError: unknown) {
 			const disposeMessage = disposeError instanceof Error ? disposeError.message : String(disposeError);
-			console.error(`durable-tui: rpc mode dispose failed: ${disposeMessage}`);
+			console.error(`dip: rpc mode dispose failed: ${disposeMessage}`);
 		}
 		return 1;
 	}

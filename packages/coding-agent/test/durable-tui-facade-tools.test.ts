@@ -48,9 +48,9 @@ const h = vi.hoisted(() => ({
 	sessionManager: undefined as unknown,
 	watchCallback: undefined as ((call: unknown) => void) | undefined,
 	location: {
-		cwd: "/tmp/pi-durable-tui-facade-tools-test/project",
-		directory: "/tmp/pi-durable-tui-facade-tools-test/session",
-		database: "/tmp/pi-durable-tui-facade-tools-test/session/session.sqlite",
+		cwd: "/tmp/dip-facade-tools-test/project",
+		directory: "/tmp/dip-facade-tools-test/session",
+		database: "/tmp/dip-facade-tools-test/session/session.sqlite",
 		id: "location-1",
 		created: true,
 		release: vi.fn(async () => undefined),
@@ -518,9 +518,7 @@ describe("durable-tui runtime seam: item 1 regressions", () => {
 			context: BACKGROUND_CONTEXT,
 			extensionRunner: {
 				emitToolCall: vi.fn(async (_event: ToolCallEvent): Promise<ToolCallEventResult | undefined> => undefined),
-				emitToolResult: vi.fn(
-					async (_event: ToolResultEvent): Promise<ToolResultEventResult | undefined> => undefined,
-				),
+				emitToolResult: vi.fn(async (_event: ToolResultEvent): Promise<ToolResultEventResult | undefined> => undefined),
 				emitError,
 			} as unknown as DurableRuntimeSeamDeps["extensionRunner"],
 			prompt: vi.fn(async (_text: string, _options?: PromptOptions): Promise<void> => undefined),
@@ -1196,8 +1194,7 @@ describe("durable-tui facade agent_before_settle", () => {
 			valid: true,
 		});
 		const previous = root.submit.getMockImplementation() as
-			| ((draft: SubmissionDraft, context: Context) => Promise<Submission>)
-			| undefined;
+			((draft: SubmissionDraft, context: Context) => Promise<Submission>) | undefined;
 		root.submit.mockImplementation(async (draft: SubmissionDraft, context: Context) => {
 			if (draft.type === "continue") throw new Error("storage exploded");
 			if (previous === undefined) throw new Error("missing default submit implementation");
@@ -1226,8 +1223,7 @@ describe("durable-tui facade agent_before_settle", () => {
 			valid: true,
 		});
 		const previous = root.submit.getMockImplementation() as
-			| ((draft: SubmissionDraft, context: Context) => Promise<Submission>)
-			| undefined;
+			((draft: SubmissionDraft, context: Context) => Promise<Submission>) | undefined;
 		root.submit.mockImplementation(async (draft: SubmissionDraft, context: Context) => {
 			if (draft.type === "continue") {
 				throw new ConversationBusy("conv-1" as unknown as ConstructorParameters<typeof ConversationBusy>[0]);
@@ -1250,7 +1246,7 @@ describe("durable-tui facade agent_before_settle", () => {
 					whenBusy: "followUp",
 					entry: {
 						kind: "tui.custom-message",
-						data: { customType: "durable-tui:continue", display: false },
+						data: { customType: "dip:continue", display: false },
 					},
 				},
 				BACKGROUND_CONTEXT,
@@ -1384,8 +1380,7 @@ describe("durable-tui facade agent_before_settle", () => {
 			{ type?: string; message?: { role?: string; customType?: string } },
 		][];
 		const customEvents = ingested.filter(
-			([event]) =>
-				(event.type === "message_start" || event.type === "message_end") && event.message?.role === "custom",
+			([event]) => (event.type === "message_start" || event.type === "message_end") && event.message?.role === "custom",
 		);
 		expect(customEvents).toHaveLength(2);
 		expect(customEvents.every(([event]) => event.message?.customType === "ctx")).toBe(true);
@@ -1427,8 +1422,7 @@ describe("durable-tui facade agent_before_settle", () => {
 			valid: true,
 		});
 		const original = root.submit.getMockImplementation() as
-			| ((draft: SubmissionDraft, context: Context) => Promise<Submission>)
-			| undefined;
+			((draft: SubmissionDraft, context: Context) => Promise<Submission>) | undefined;
 		root.submit.mockImplementation(async (draft: SubmissionDraft, context: Context) => {
 			if (draft.type === "continue") throw new Error("handler busy with other work");
 			if (original === undefined) throw new Error("missing default submit implementation");

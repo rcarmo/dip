@@ -1,4 +1,4 @@
-// durable-tui: pending-namespace sync from the stable extension runtime into
+// dip: pending-namespace sync from the stable extension runtime into
 // the durable tool bridge (ticket 020 G5b / A-WP5b, second tier).
 //
 // The stable runtime's pending-namespace table (`pi.registerPendingNamespace`,

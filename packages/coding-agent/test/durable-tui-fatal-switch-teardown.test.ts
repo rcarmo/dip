@@ -153,10 +153,10 @@ describe("production fatal handler registration", () => {
 		const unregister = installFatalSwitchTeardownFinisher(finish);
 		unregister();
 		try {
-			reportFatalSwitchTeardown("durable-tui: fatal guidance");
+			reportFatalSwitchTeardown("dip: fatal guidance");
 			await flushMacrotask();
 			expect(finish).not.toHaveBeenCalled();
-			expect(consoleError).toHaveBeenCalledWith("durable-tui: fatal guidance");
+			expect(consoleError).toHaveBeenCalledWith("dip: fatal guidance");
 			expect(process.exitCode).toBe(1);
 		} finally {
 			consoleError.mockRestore();
@@ -258,9 +258,9 @@ describe("DurableTuiInteractiveMode fatal wiring", () => {
 		const stop = Reflect.get(DurableTuiInteractiveMode.prototype, "stop") as (this: unknown) => void;
 		try {
 			stop.call(self);
-			reportFatalSwitchTeardown("durable-tui: fatal guidance after stop");
+			reportFatalSwitchTeardown("dip: fatal guidance after stop");
 			await flushMacrotask();
-			expect(consoleError).toHaveBeenCalledWith("durable-tui: fatal guidance after stop");
+			expect(consoleError).toHaveBeenCalledWith("dip: fatal guidance after stop");
 			expect(process.exitCode).toBe(1);
 		} finally {
 			consoleError.mockRestore();

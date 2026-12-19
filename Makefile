@@ -1,7 +1,7 @@
 BUN ?= bun
 BUN_VERSION := 1.5.0
 WORKSPACE_TMP_BASE ?= $(if $(filter-out 0 false,$(CI)),$(or $(RUNNER_TEMP),$(TMPDIR),/tmp),$(if $(wildcard /workspace/tmp),/workspace/tmp,$(or $(TMPDIR),/tmp)))
-PROJECT_TMP := $(WORKSPACE_TMP_BASE)/pi-durable-tui
+PROJECT_TMP := $(WORKSPACE_TMP_BASE)/dip
 CHECK_STAGE := $(PROJECT_TMP)/checks/source
 TEST_STAGE := $(PROJECT_TMP)/tests/source
 
@@ -20,19 +20,19 @@ format: check-bun
 	$(BUN) run format
 
 typecheck: check-bun
-	BUN_BIN=$(BUN) ./scripts/prepare-durable-tui-stage.sh $(CHECK_STAGE)
+	BUN_BIN=$(BUN) ./scripts/prepare-dip-stage.sh $(CHECK_STAGE)
 	cd $(CHECK_STAGE) && $(BUN) run typecheck
 
 test: check-bun
-	BUN_BIN=$(BUN) ./scripts/prepare-durable-tui-stage.sh $(TEST_STAGE)
+	BUN_BIN=$(BUN) ./scripts/prepare-dip-stage.sh $(TEST_STAGE)
 	cd $(TEST_STAGE) && $(BUN) run test
 
 check: check-bun
-	BUN_BIN=$(BUN) ./scripts/prepare-durable-tui-stage.sh $(CHECK_STAGE)
+	BUN_BIN=$(BUN) ./scripts/prepare-dip-stage.sh $(CHECK_STAGE)
 	cd $(CHECK_STAGE) && $(BUN) run check
 
 binary: check-bun
-	BUN_BIN=$(BUN) ./scripts/build-durable-tui-release.sh
+	BUN_BIN=$(BUN) ./scripts/build-dip-release.sh
 
 clean:
 	rm -rf $(PROJECT_TMP)/build $(PROJECT_TMP)/checks $(PROJECT_TMP)/tests $(PROJECT_TMP)/release $(PROJECT_TMP)/install $(PROJECT_TMP)/stage

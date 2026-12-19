@@ -1,4 +1,4 @@
-// durable-tui: plan an import of one stock pi JSONL session (ticket 016 §4.1).
+// dip: plan an import of one stock pi JSONL session (ticket 016 §4.1).
 // Pure and read-only: file sources are parsed in memory (no trailing-newline
 // repair, no migration rewrite); manager sources use getters only.
 //

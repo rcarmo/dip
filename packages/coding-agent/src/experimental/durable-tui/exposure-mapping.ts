@@ -1,4 +1,4 @@
-// durable-tui: upstream tool exposure → durable registration fields (ticket 020
+// dip: upstream tool exposure → durable registration fields (ticket 020
 // (A1), first tier; A-WP5a, second tier). Upstream `ToolExposure`
 // (core/extensions/types.ts) says how the model reaches a tool; durable
 // expresses the same semantics through `ToolRegistration.callers`

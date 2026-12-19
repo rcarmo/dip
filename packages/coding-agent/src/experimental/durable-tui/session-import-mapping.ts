@@ -1,4 +1,4 @@
-// durable-tui: stock session entry -> durable import draft mapping (wayfinder
+// dip: stock session entry -> durable import draft mapping (wayfinder
 // ticket 016, WP2a). Pure functions: no IO, no mutation of source entries.
 //
 // Mapping table (ticket 016 §4.1.3):

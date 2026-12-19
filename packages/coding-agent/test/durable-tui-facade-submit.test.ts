@@ -81,7 +81,7 @@ vi.mock("../src/experimental/durable-tui/harness-setup.ts", async (importOrigina
 
 describe("durable-tui runtime seam: real durable queued input", () => {
 	test("queued input returns at admission, settles only when the run ends, and cleans pending", async () => {
-		const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-facade-submit-"));
+		const dir = mkdtempSync(join(tmpdir(), "dip-facade-submit-"));
 		const faux = fauxProvider();
 		const models = createModels();
 		models.setProvider(faux.provider);
@@ -213,7 +213,7 @@ describe("durable-tui runtime seam: real durable queued input", () => {
 
 describe("durable-tui facade prompt with a real durable harness", () => {
 	test("prompt resolves after the final view is ingested: assistant message visible and agent_end emitted", async () => {
-		const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-facade-prompt-real-"));
+		const dir = mkdtempSync(join(tmpdir(), "dip-facade-prompt-real-"));
 		const sessionDir = join(dir, "session");
 		mkdirSync(sessionDir, { recursive: true });
 		const faux = fauxProvider();
@@ -278,7 +278,7 @@ describe("durable-tui facade prompt with a real durable harness", () => {
 	});
 
 	test("a prompt committed before the first watch frame emits user events, persists in the branch, and compacts", async () => {
-		const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-facade-first-frame-"));
+		const dir = mkdtempSync(join(tmpdir(), "dip-facade-first-frame-"));
 		const sessionDir = join(dir, "session");
 		mkdirSync(sessionDir, { recursive: true });
 		const faux = fauxProvider();
@@ -397,12 +397,8 @@ describe("durable-tui facade prompt with a real durable harness", () => {
 			await vi.waitFor(() =>
 				expect(events.some((event) => event.type === "message_start" && event.message.role === "user")).toBe(true),
 			);
-			expect(events.filter((event) => event.type === "message_start" && event.message.role === "user")).toHaveLength(
-				1,
-			);
-			expect(events.filter((event) => event.type === "message_end" && event.message.role === "user")).toHaveLength(
-				1,
-			);
+			expect(events.filter((event) => event.type === "message_start" && event.message.role === "user")).toHaveLength(1);
+			expect(events.filter((event) => event.type === "message_end" && event.message.role === "user")).toHaveLength(1);
 
 			releaseResponse();
 			await promptPromise;
@@ -425,7 +421,7 @@ describe("durable-tui facade prompt with a real durable harness", () => {
 	});
 
 	test("a prompt whose run ends before the first watch frame settles without the timeout", async () => {
-		const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-facade-ended-first-frame-"));
+		const dir = mkdtempSync(join(tmpdir(), "dip-facade-ended-first-frame-"));
 		const sessionDir = join(dir, "session");
 		mkdirSync(sessionDir, { recursive: true });
 		const faux = fauxProvider();
@@ -550,9 +546,7 @@ describe("durable-tui facade prompt with a real durable harness", () => {
 			expect(assistant?.role === "assistant" ? JSON.stringify(assistant.content) : "").toContain("FAST-REPLY");
 			expect(events.filter((event) => event.type === "agent_end")).toHaveLength(1);
 			const branch = created.session.sessionManager.getBranch();
-			expect(branch.filter((entry) => entry.type === "message" && entry.message.role === "assistant")).toHaveLength(
-				1,
-			);
+			expect(branch.filter((entry) => entry.type === "message" && entry.message.role === "assistant")).toHaveLength(1);
 		} finally {
 			openSpy.mockRestore();
 			h.harnessSettings = {};
@@ -567,7 +561,7 @@ describe("durable-tui facade prompt with a real durable harness", () => {
 			thinkingLevel: undefined,
 			fallbackMessage: undefined,
 		});
-		const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-facade-no-model-"));
+		const dir = mkdtempSync(join(tmpdir(), "dip-facade-no-model-"));
 		const sessionDir = join(dir, "session");
 		mkdirSync(sessionDir, { recursive: true });
 		const models = createModels();
@@ -723,7 +717,7 @@ describe("durable-tui facade: busy custom messages stay out of queue mirrors", (
 async function createFauxFacade(
 	responses: FauxResponseStep[],
 ): Promise<{ created: DurableTuiSession; session: AgentSession; dir: string; faux: ReturnType<typeof fauxProvider> }> {
-	const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-facade-mirror-"));
+	const dir = mkdtempSync(join(tmpdir(), "dip-facade-mirror-"));
 	const sessionDir = join(dir, "session");
 	mkdirSync(sessionDir, { recursive: true });
 	const faux = fauxProvider();

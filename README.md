@@ -1,34 +1,34 @@
-# pi-durable-tui
+# dip
 
-`pi-durable-tui` is an experimental fork of [earendil-works/pi](https://github.com/earendil-works/pi). It combines the upstream TUI with the durable SQLite session backend and builds the result as a standalone Bun 1.5 AOT executable.
+`dip` is an experimental Bun 1.5 AOT build of the [earendil-works/pi](https://github.com/earendil-works/pi) TUI on its durable SQLite session backend. It packages the application as one standalone executable.
 
-The fork keeps the upstream editor, commands, model support, extensions, MCP support and RPC mode. This repository focuses on the Bun build, embedded runtime assets and durable session wiring.
+The name comes from holiday cheer: eggnog on the table, hot chocolate nearby and things ready for dipping. The original durable-TUI fork and much of its session work were created by [@fan56](https://github.com/fan56). This repository preserves that work and gives the Bun AOT build a short name.
 
 ## Install
 
-Download the archive for your platform from [Releases](https://github.com/fan56/pi-durable-tui/releases), then run the contained executable:
+Download the archive for your platform from [Releases](https://github.com/rcarmo/dip/releases), then run the contained executable:
 
 ```bash
-tar -xzf pi-durable-tui-<version>-<platform>.tar.gz
-./pi-durable-tui-<version>-<platform> --version
+tar -xzf dip-<version>-<platform>.tar.gz
+./dip-<version>-<platform> --version
 ```
 
-The executable contains the Bun runtime, QuickJS and Photon WASM, workers, native platform module, themes, assets and export templates. It does not require Node.js, Bun or `node_modules` at runtime.
+The executable contains the Bun runtime, QuickJS and Photon WASM, workers, the native platform module, themes, assets and export templates. It does not require Node.js, Bun or `node_modules` at runtime.
 
 ## Use
 
 ```bash
-./pi-durable-tui                         # start or create a session
-./pi-durable-tui -c                      # continue the newest session for this directory
-./pi-durable-tui --list                  # list durable sessions for this directory
-./pi-durable-tui --session <id>          # open a durable session
-./pi-durable-tui -p "prompt"             # print mode
-./pi-durable-tui --mode rpc              # JSON-RPC over stdin/stdout
-./pi-durable-tui -e <path>               # load an additional extension
-./pi-durable-tui --help
+./dip                         # start or create a session
+./dip -c                      # continue the newest session for this directory
+./dip --list                  # list durable sessions for this directory
+./dip --session <id>          # open a durable session
+./dip -p "prompt"             # print mode
+./dip --mode rpc              # JSON-RPC over stdin/stdout
+./dip -e <path>               # load an additional extension
+./dip --help
 ```
 
-Sessions are stored under `~/.pi/agent/experimental/durable-tui-sessions/`. Authentication and other `pi` settings remain under `~/.pi/agent/`.
+Sessions are stored under `~/.pi/agent/experimental/dip-sessions/`. Authentication and other `pi` settings remain under `~/.pi/agent/`.
 
 ## Build
 
@@ -41,13 +41,13 @@ make test
 make binary
 ```
 
-Output is written to a project-scoped temporary directory selected by `WORKSPACE_TMP_BASE`, CI temporary-directory variables, or `/workspace/tmp` locally.
+Build output goes to a project-scoped temporary directory selected by `WORKSPACE_TMP_BASE`, CI temporary-directory variables, or `/workspace/tmp` locally.
 
-The build script hydrates model data in a temporary stage, bundles 2,447 inputs, verifies that the AOT graph has no external imports, and embeds the required WASM, worker, asset and native files. It also runs an isolated smoke test that starts codemode and executes a QuickJS expression.
+The build script bundles 2,447 inputs, verifies that the AOT graph has no external imports, and embeds the required WASM, worker, asset and native files. An isolated smoke test starts codemode and executes a QuickJS expression.
 
 ## Upstream
 
-The TUI, providers, extension system, MCP implementation and durable runtime come from [earendil-works/pi](https://github.com/earendil-works/pi). This fork changes the entry point, build and release path around Bun AOT; upstream remains the source of the core functionality.
+The TUI, providers, extension system, MCP implementation and durable runtime come from [earendil-works/pi](https://github.com/earendil-works/pi). This fork changes the entry point, build and release path around Bun AOT.
 
 ## Status
 

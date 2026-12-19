@@ -18,7 +18,7 @@ const SESSION_ID_B = "1794385047178-6f9c8c6e-1b1b-4f2f-8f4a-94a5a1e1b2c3";
 const dirs: string[] = [];
 
 async function tempRoot(): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), "pi-durable-tui-meta-"));
+	const root = await mkdtemp(join(tmpdir(), "dip-meta-"));
 	dirs.push(root);
 	return root;
 }

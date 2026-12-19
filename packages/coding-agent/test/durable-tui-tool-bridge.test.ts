@@ -159,11 +159,9 @@ function callFixture(overrides: Partial<ToolHookCall> = {}): ToolHookCall {
 
 describe("tool bridge beforeTool hooks", () => {
 	test("blocks when emitToolCall returns a block", async () => {
-		const emitToolCall = vi.fn(
-			async (_call: SeamToolCall): Promise<{ arguments?: JsonObject; block?: string }> => ({
-				block: "blocked by seam",
-			}),
-		);
+		const emitToolCall = vi.fn(async (_call: SeamToolCall): Promise<{ arguments?: JsonObject; block?: string }> => ({
+			block: "blocked by seam",
+		}));
 		const emitToolResult = vi.fn(async (_call: SeamToolCall, result: ToolExecutionResult) => result);
 		const { hooks } = setupBridge([], { emitToolCall, emitToolResult });
 

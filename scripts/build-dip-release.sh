@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Fork layer: build pi-durable-tui as one Bun 1.5 AOT executable.
+# Fork layer: build dip as one Bun 1.5 AOT executable.
 #
 # Build intermediates and release output stay under the project-scoped tmp tree:
-#   /workspace/tmp/pi-durable-tui/ (or the portable WORKSPACE_TMP_BASE fallback).
+#   /workspace/tmp/dip/ (or the portable WORKSPACE_TMP_BASE fallback).
 #
 # Usage:
 #   ./scripts/build-durable-tui-release.sh [--out <dir>] [--platform <name>]
@@ -13,10 +13,10 @@
 #                      (default: the host platform)
 #
 # Output:
-#   pi-durable-tui-<version>-<platform>
-#   pi-durable-tui-<version>-<platform>.sha256
-#   pi-durable-tui-<version>-<platform>.tar.gz
-#   pi-durable-tui-<version>-<platform>.tar.gz.sha256
+#   dip-<version>-<platform>
+#   dip-<version>-<platform>.sha256
+#   dip-<version>-<platform>.tar.gz
+#   dip-<version>-<platform>.tar.gz.sha256
 
 set -euo pipefail
 
@@ -42,7 +42,7 @@ project_tmp_base() {
 	fi
 }
 
-project_tmp="$(project_tmp_base)/pi-durable-tui"
+project_tmp="$(project_tmp_base)/dip"
 default_output_dir="$project_tmp/release"
 output_dir="$default_output_dir"
 platform=""
@@ -169,7 +169,7 @@ done
 
 "$bun_bin" scripts/audit-aot-bundle.ts "$bundle_stage/aot-prebundle.json" "$bundle_stage" "$bundle_stage/src"
 
-binary_name="pi-durable-tui-$version-$platform"
+binary_name="dip-$version-$platform"
 binary_path="$output_dir/$binary_name"
 
 echo "==> AOT-compiling one self-contained executable for $platform..."
@@ -182,7 +182,7 @@ echo "==> AOT-compiling one self-contained executable for $platform..."
 		--no-compile-autoload-dotenv \
 		--compile-autoload-package-json \
 		--define 'PI_BUNDLED_AOT=true' \
-		--define "PI_BUNDLED_PACKAGE_NAME=\"@aiwayds/pi-durable-tui\"" \
+		--define "PI_BUNDLED_PACKAGE_NAME=\"dip\"" \
 		--define "PI_BUNDLED_VERSION=\"$version\"" \
 		--asset package.json \
 		--asset README.md \
@@ -213,7 +213,7 @@ write_sha256() {
 	fi
 }
 
-archive="$output_dir/pi-durable-tui-$version-$platform.tar.gz"
+archive="$output_dir/dip-$version-$platform.tar.gz"
 tar -czf "$archive" -C "$output_dir" "$binary_name"
 write_sha256 "$binary_path"
 write_sha256 "$archive"
@@ -222,12 +222,12 @@ echo "==> Smoke-testing the isolated one-file executable..."
 smoke_dir="$build_root/smoke"
 rm -rf "$smoke_dir"
 mkdir -p "$smoke_dir/bin" "$smoke_dir/home" "$smoke_dir/work"
-cp "$binary_path" "$smoke_dir/bin/pi-durable-tui"
+cp "$binary_path" "$smoke_dir/bin/dip"
 (
 	cd "$smoke_dir/work"
-	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/pi-durable-tui" --self-test-aot
-	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/pi-durable-tui" --version
-	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/pi-durable-tui" --list >/dev/null
+	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/dip" --self-test-aot
+	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/dip" --version
+	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/dip" --list >/dev/null
 )
 
 echo "==> Built one-file executable:"

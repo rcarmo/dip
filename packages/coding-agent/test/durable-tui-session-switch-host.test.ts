@@ -629,11 +629,11 @@ describe("durable-tui session switch host", () => {
 			handled.push(message);
 		});
 		try {
-			reportFatalSwitchTeardown("durable-tui: fatal guidance");
+			reportFatalSwitchTeardown("dip: fatal guidance");
 			// Deferred: nothing before the macrotask queue drains.
 			expect(handled).toEqual([]);
 			await new Promise((resolve) => setTimeout(resolve, 0));
-			expect(handled).toEqual(["durable-tui: fatal guidance"]);
+			expect(handled).toEqual(["dip: fatal guidance"]);
 		} finally {
 			setFatalSwitchTeardownHandler(undefined);
 		}
@@ -642,8 +642,8 @@ describe("durable-tui session switch host", () => {
 		const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 		const previousExitCode = process.exitCode;
 		try {
-			reportFatalSwitchTeardown("durable-tui: fatal guidance 2");
-			expect(consoleError).toHaveBeenCalledWith("durable-tui: fatal guidance 2");
+			reportFatalSwitchTeardown("dip: fatal guidance 2");
+			expect(consoleError).toHaveBeenCalledWith("dip: fatal guidance 2");
 			expect(process.exitCode).toBe(1);
 		} finally {
 			process.exitCode = previousExitCode ?? 0;

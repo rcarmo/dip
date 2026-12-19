@@ -1,4 +1,4 @@
-// durable-tui: the "externally driven headless session" contract (wayfinder
+// dip: the "externally driven headless session" contract (wayfinder
 // ticket 009, resolution 7). The facade runs a REAL AgentSession whose
 // in-process agent never receives a prompt; instead, durable watchEvents
 // batches are fed through the session's own event pipeline so persistence to
@@ -112,7 +112,7 @@ export function bindHeadlessInternals(session: AgentSession): HeadlessSessionCon
 				try {
 					callback();
 				} catch (error) {
-					console.error("[durable-tui] tool-registry refresh callback failed:", error);
+					console.error("[dip] tool-registry refresh callback failed:", error);
 				}
 				return result;
 			};
@@ -133,7 +133,7 @@ export function bindHeadlessInternals(session: AgentSession): HeadlessSessionCon
 			if (seam === undefined) {
 				const unavailable = (method: string) => (): never => {
 					throw new Error(
-						`durable-tui: pi.${method} is unavailable — the durable engine owns the conversation loop and no runtime seam is bound. Open the session through DurableAgentSession (which binds the seam) instead of using the headless layer directly.`,
+						`dip: pi.${method} is unavailable — the durable engine owns the conversation loop and no runtime seam is bound. Open the session through DurableAgentSession (which binds the seam) instead of using the headless layer directly.`,
 					);
 				};
 				runtime.sendMessage = unavailable("sendMessage");

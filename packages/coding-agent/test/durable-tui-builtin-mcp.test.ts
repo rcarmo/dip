@@ -27,9 +27,9 @@ const h = vi.hoisted(() => ({
 	sessionManager: undefined as unknown,
 	servicesOptions: [] as unknown[],
 	location: {
-		cwd: "/tmp/pi-durable-tui-builtin-mcp-test/project",
-		directory: "/tmp/pi-durable-tui-builtin-mcp-test/session",
-		database: "/tmp/pi-durable-tui-builtin-mcp-test/session/session.sqlite",
+		cwd: "/tmp/dip-builtin-mcp-test/project",
+		directory: "/tmp/dip-builtin-mcp-test/session",
+		database: "/tmp/dip-builtin-mcp-test/session/session.sqlite",
 		id: "location-1",
 		created: true,
 		release: vi.fn(async () => undefined),
@@ -215,7 +215,7 @@ function lastServicesOptions(): {
 }
 
 describe("durable facade built-in MCP wiring", () => {
-	const defaultLocationCwd = "/tmp/pi-durable-tui-builtin-mcp-test/project";
+	const defaultLocationCwd = "/tmp/dip-builtin-mcp-test/project";
 	beforeEach(() => {
 		h.servicesOptions.length = 0;
 		buildFacadeFixtures();
@@ -442,10 +442,7 @@ describe("resource-loader built-in mcp semantics with the factory pass", () => {
 		rmSync(root, { recursive: true, force: true });
 	});
 
-	function makeLoader(options: {
-		noExtensions?: boolean;
-		additionalExtensionPaths?: string[];
-	}): DefaultResourceLoader {
+	function makeLoader(options: { noExtensions?: boolean; additionalExtensionPaths?: string[] }): DefaultResourceLoader {
 		return new DefaultResourceLoader({
 			cwd,
 			agentDir,

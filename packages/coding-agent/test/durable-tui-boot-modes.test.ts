@@ -18,7 +18,7 @@ let settingsPath = "";
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "pi-durable-boot-"));
 	agentDir = join(root, "agent");
-	manifestPath = join(agentDir, "durable-tui-extensions.json");
+	manifestPath = join(agentDir, "dip-extensions.json");
 	settingsPath = join(agentDir, "settings.json");
 	await mkdir(agentDir, { recursive: true });
 });

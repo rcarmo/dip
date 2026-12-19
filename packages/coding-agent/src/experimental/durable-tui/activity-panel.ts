@@ -1,4 +1,4 @@
-// durable-tui: the activity panel — one viewport above the editor that shows
+// dip: the activity panel — one viewport above the editor that shows
 // whatever the agent is doing RIGHT NOW: live model thinking while it thinks,
 // live tool output while a tool runs. The two never run at the same time, so
 // a single widget alternates between them instead of two panels stacking.
@@ -55,7 +55,7 @@ import { getAgentDir } from "../../config.ts";
 import type { ExtensionAPI } from "../../core/extensions/types.ts";
 import type { Theme, ThemeBg } from "../../modes/interactive/theme/theme.ts";
 
-const WIDGET_KEY = "durable-tui:activity";
+const WIDGET_KEY = "dip:activity";
 const THINK_PREFIX = "🧠 ";
 const TOOL_PREFIX = "🔧 ";
 const MAX_RETAINED_CHARS = 4000;
@@ -65,7 +65,7 @@ const DEFAULT_ROWS = 7;
 const ALLOWED_ROWS = [1, 3, 5, 7] as const;
 const THINKING_SETTINGS = ["auto", "activity", "off"] as const;
 const THINK_PANEL_DIR = "pi-think-panel";
-const CONFIG_PATH = () => join(getAgentDir(), "durable-tui-activity.json");
+const CONFIG_PATH = () => join(getAgentDir(), "dip-activity.json");
 
 type Mode = "idle" | "thinking" | "tool" | "done";
 type DoneFrom = "think" | "tool";
@@ -212,11 +212,7 @@ function bandRows(theme: Theme, width: number): string[] {
 		const window = wrapped.slice(-rows);
 		const think = (s: string) => theme.italic(theme.fg("thinkingText", s));
 		out.push(
-			row(
-				wrapped.length === 0
-					? think(THINK_PREFIX.trim())
-					: think(THINK_PREFIX + (rows === 1 ? latest : window[0]!)),
-			),
+			row(wrapped.length === 0 ? think(THINK_PREFIX.trim()) : think(THINK_PREFIX + (rows === 1 ? latest : window[0]!))),
 		);
 		for (let i = 1; i < window.length; i++) out.push(row(think(window[i]!)));
 	} else {

@@ -1,4 +1,4 @@
-// durable-tui: the extension tool bridge (v0.2). Stable extensions register
+// dip: the extension tool bridge (v0.2). Stable extensions register
 // tools through `pi.registerTool`, which lands them in the AgentSession's own
 // tool registry — invisible to the durable engine, whose requests offer tools
 // from the durable Registry only. This bridge mirrors every bridged stable
@@ -198,10 +198,7 @@ export function createStableToolBridge(options: StableToolBridgeOptions): Stable
 				.snapshot()
 				.tools()
 				.find((each) => each.extension.name === BRIDGE_EXTENSION_NAME && each.tool.name === call.name);
-			if (
-				entry?.tool.structuredOutputSchema !== undefined ||
-				replaced.structuredOutput === result.structuredOutput
-			) {
+			if (entry?.tool.structuredOutputSchema !== undefined || replaced.structuredOutput === result.structuredOutput) {
 				return replaced;
 			}
 			// Bridged tools declare no structuredOutputSchema; the harness drops
@@ -232,9 +229,7 @@ export function createStableToolBridge(options: StableToolBridgeOptions): Stable
 		// namespace for codemode/deferred, empty for direct and the degraded
 		// mirrors.
 		...fields,
-		...(definition.prepareArguments
-			? { prepareArguments: (args: unknown) => definition.prepareArguments!(args) }
-			: {}),
+		...(definition.prepareArguments ? { prepareArguments: (args: unknown) => definition.prepareArguments!(args) } : {}),
 		async execute(args, api: ToolExecutionApi<JsonValue>, context): Promise<ToolExecutionResult<JsonValue>> {
 			const onUpdate = (partial: { content?: { type: string; text?: string }[]; details?: unknown }) => {
 				for (const block of partial.content ?? []) {
@@ -358,11 +353,11 @@ export function createStableToolBridge(options: StableToolBridgeOptions): Stable
 				if (degraded.length > 0 && !warnedDegraded) {
 					warnedDegraded = true;
 					console.error(
-						`[durable-tui] tool bridge mirrored ${degraded.length} tool(s) as direct (degraded mapping: ${degraded.join(", ")}; on-demand codemode/tool-search loading is unavailable)`,
+						`[dip] tool bridge mirrored ${degraded.length} tool(s) as direct (degraded mapping: ${degraded.join(", ")}; on-demand codemode/tool-search loading is unavailable)`,
 					);
 				}
 			} catch (error) {
-				console.error("[durable-tui] tool bridge sync failed:", error);
+				console.error("[dip] tool bridge sync failed:", error);
 			}
 		},
 	};

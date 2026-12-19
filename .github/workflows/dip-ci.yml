@@ -1,4 +1,4 @@
-# CI for the pi-durable-tui fork layer.
+# CI for dip, the Bun AOT fork layer.
 # All build artifacts stay in RUNNER_TEMP; the checkout remains source-only.
 name: CI
 
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  durable-tui:
+  dip:
     name: Check, Test & AOT Build
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -48,11 +48,11 @@ jobs:
       - name: Smoke-test the isolated executable
         run: |
           set -euo pipefail
-          stage="$RUNNER_TEMP/pi-durable-tui/smoke"
+          stage="$RUNNER_TEMP/dip/smoke"
           mkdir -p "$stage/home" "$stage/work" "$stage/bin"
-          archive=("$RUNNER_TEMP/pi-durable-tui/release"/pi-durable-tui-*-linux-x64.tar.gz)
+          archive=("$RUNNER_TEMP/dip/release"/dip-*-linux-x64.tar.gz)
           tar -xzf "${archive[0]}" -C "$stage/bin"
-          binary=("$stage/bin"/pi-durable-tui-*)
+          binary=("$stage/bin"/dip-*)
           cd "$stage/work"
           HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --help
           HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --list
@@ -60,7 +60,7 @@ jobs:
       - name: Upload the executable archive
         uses: actions/upload-artifact@v4
         with:
-          name: pi-durable-tui-linux-x64
-          path: ${{ runner.temp }}/pi-durable-tui/release/*
+          name: dip-linux-x64
+          path: ${{ runner.temp }}/dip/release/*
           if-no-files-found: error
           retention-days: 7

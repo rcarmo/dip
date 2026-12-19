@@ -23,7 +23,7 @@ let savedAgentDirEnv: string | undefined;
 
 beforeEach(() => {
 	// Keep context files and skills deterministic: point the agent dir at an empty temp directory.
-	const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-bridge-prompt-"));
+	const dir = mkdtempSync(join(tmpdir(), "dip-bridge-prompt-"));
 	tempDirs.push(dir);
 	savedAgentDirEnv = process.env.PI_CODING_AGENT_DIR;
 	process.env.PI_CODING_AGENT_DIR = dir;
@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 function makeTempDir(): string {
-	const dir = mkdtempSync(join(tmpdir(), "pi-durable-tui-bridge-prompt-cwd-"));
+	const dir = mkdtempSync(join(tmpdir(), "dip-bridge-prompt-cwd-"));
 	tempDirs.push(dir);
 	return dir;
 }
@@ -283,7 +283,10 @@ describe("durable-tui bridge prompt", () => {
 		// substituted into a section nobody wrapped.
 		const without = makeInput(["read", "memory_save"], { piPrompt: false });
 		const toolsWithout = renderSection(wrapped.get("tools")!, without);
-		const baseTools = renderSection(piPrompt.sections!.find((section) => section.key === "tools")!, without);
+		const baseTools = renderSection(
+			piPrompt.sections!.find((section) => section.key === "tools")!,
+			without,
+		);
 		expect(toolsWithout).toBe(baseTools);
 		expect(toolsWithout).not.toContain("save a topic memory for later");
 

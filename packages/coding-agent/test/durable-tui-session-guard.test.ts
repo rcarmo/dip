@@ -71,7 +71,7 @@ function context(cwd: string, confirmResult = true) {
 }
 
 const TS = "2026-01-02T03:04:05.000Z";
-const CWD = "/tmp/pi-durable-tui-guard-test/project";
+const CWD = "/tmp/dip-guard-test/project";
 const SESSION_ID = "1794385047177-09d86d9f-d724-4a65-9307-b397f4446936";
 
 const tempDirs: string[] = [];
@@ -489,7 +489,7 @@ describe("durable-tui session guard", () => {
 		await flushDeferred();
 		expect(notify).toHaveBeenCalledWith(TREE_UNSUPPORTED_NOTICE, "warning");
 		expect(TREE_UNSUPPORTED_NOTICE).toBe(
-			"durable-tui: tree navigation is not supported — use /fork to branch from a message, or /new for a fresh session (staying in the current session)",
+			"dip: tree navigation is not supported — use /fork to branch from a message, or /new for a fresh session (staying in the current session)",
 		);
 		expect(takePendingSwitch()).toBeUndefined();
 	});
@@ -676,7 +676,7 @@ describe("durable-tui session guard", () => {
 		// a failed navigation.
 		expect(notify).toHaveBeenCalledWith(TREE_FORKED_NOTICE, "info");
 		expect(notify).not.toHaveBeenCalledWith(expect.stringContaining("could not fork"), "warning");
-		expect(consoleError).toHaveBeenCalledWith("[durable-tui] tree editor prefill failed:", expect.any(Error));
+		expect(consoleError).toHaveBeenCalledWith("[dip] tree editor prefill failed:", expect.any(Error));
 	});
 
 	test("cancels with the upstream wording while a durable response is streaming", async () => {
@@ -694,7 +694,7 @@ describe("durable-tui session guard", () => {
 		expect(fork).not.toHaveBeenCalled();
 		await flushDeferred();
 		expect(notify).toHaveBeenCalledWith(
-			"durable-tui: wait for the current response to finish before navigating the session tree (staying in the current session)",
+			"dip: wait for the current response to finish before navigating the session tree (staying in the current session)",
 			"warning",
 		);
 	});
@@ -712,7 +712,7 @@ describe("durable-tui session guard", () => {
 		expect(fork).not.toHaveBeenCalled();
 		await flushDeferred();
 		expect(notify).toHaveBeenCalledWith(
-			"durable-tui: wait for the current compaction or tree navigation to finish before navigating the session tree (staying in the current session)",
+			"dip: wait for the current compaction or tree navigation to finish before navigating the session tree (staying in the current session)",
 			"warning",
 		);
 	});
@@ -751,7 +751,7 @@ describe("durable-tui session guard", () => {
 		const handler = handlers.get("session_before_tree") as Handler<SessionBeforeTreeEvent>;
 		writeForkSidecar(SESSION_ID);
 		const fatal = Object.assign(
-			new Error("durable-tui: the previous session could not be restored after a failed switch — exiting."),
+			new Error("dip: the previous session could not be restored after a failed switch — exiting."),
 			{
 				code: FATAL_SWITCH_TEARDOWN_ERROR_CODE,
 			},
@@ -1075,11 +1075,7 @@ describe("durable-tui session guard", () => {
 		const handlers = register();
 		const { ctx } = context(CWD, true);
 		const handler = handlers.get("session_before_switch") as Handler<SessionBeforeSwitchEvent>;
-		const otherCarrier = join(
-			tuiSessionsRoot("/tmp/pi-durable-tui-guard-test/elsewhere"),
-			SESSION_ID,
-			"carrier.jsonl",
-		);
+		const otherCarrier = join(tuiSessionsRoot("/tmp/dip-guard-test/elsewhere"), SESSION_ID, "carrier.jsonl");
 
 		// The path does not exist on disk, so it looks like an /import copy.
 		expect(
@@ -1184,11 +1180,11 @@ describe("durable-tui session guard", () => {
 // --- main.ts runtime factory wiring -----------------------------------------
 
 type FactoryOptions = Parameters<CreateAgentSessionRuntimeFactory>[0];
-const STARTUP_CWD = "/tmp/pi-durable-tui-main-test/startup";
+const STARTUP_CWD = "/tmp/dip-main-test/startup";
 const PREVIOUS_ID = "1700000000000-11111111-1111-4111-8111-111111111111";
 const NEXT_ID = "1700000000001-22222222-2222-4222-8222-222222222222";
 const REUSED_ID = "1700000000002-33333333-3333-4333-8333-333333333333";
-const EFFECTIVE_CWD = "/tmp/pi-durable-tui-main-test/effective";
+const EFFECTIVE_CWD = "/tmp/dip-main-test/effective";
 
 function makeFakeSession() {
 	return {
@@ -1377,7 +1373,7 @@ describe("durable-tui main runtime factory wiring", () => {
 		const { facade } = makeFacade(REUSED_ID, STARTUP_CWD);
 		const create = vi.fn(async (_options: DurableTuiSessionFacadeOptions) => facade);
 		const factory = createMainRuntimeFactory({ createDurableTuiSession: create, baseOptions });
-		const stockPath = "/tmp/pi-durable-tui-main-test/stock.jsonl";
+		const stockPath = "/tmp/dip-main-test/stock.jsonl";
 		setPendingSwitch({
 			kind: "reuse",
 			targetPath: stockPath,
@@ -1404,7 +1400,7 @@ describe("durable-tui main runtime factory wiring", () => {
 		const { facade } = makeFacade(NEXT_ID, STARTUP_CWD);
 		const create = vi.fn(async (_options: DurableTuiSessionFacadeOptions) => facade);
 		const factory = createMainRuntimeFactory({ createDurableTuiSession: create, baseOptions });
-		const stockPath = "/tmp/pi-durable-tui-main-test/stock-new.jsonl";
+		const stockPath = "/tmp/dip-main-test/stock-new.jsonl";
 		const plan = planStockImport({
 			kind: "manager",
 			manager: stockManager({ sessionFile: stockPath }),

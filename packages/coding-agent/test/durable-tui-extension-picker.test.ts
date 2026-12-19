@@ -17,7 +17,7 @@ let settingsPath = "";
 
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "pi-durable-ext-"));
-	manifestPath = join(root, "durable-tui-extensions.json");
+	manifestPath = join(root, "dip-extensions.json");
 	settingsPath = join(root, "settings.json");
 });
 
