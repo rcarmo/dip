@@ -22,19 +22,29 @@
 // --with-extensions is the escape hatch: it ignores the disabled list and lets
 // upstream load everything.
 
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setCapabilityOverrides } from "@earendil-works/pi-tui";
 import chalk from "chalk";
 import { parseArgs as parseUpstreamArgs } from "../../cli/args.ts";
-import { getPackageDir, isBunBinary, VERSION } from "../../config.ts";
+import {
+	getExportTemplateDir,
+	getInteractiveAssetsDir,
+	getPackageDir,
+	getQuickJSWasmPath,
+	getThemesDir,
+	isBunBinary,
+	VERSION,
+} from "../../config.ts";
 import { AgentSessionRuntime, type CreateAgentSessionRuntimeFactory } from "../../core/agent-session-runtime.ts";
 import { takeOverStdout } from "../../core/output-guard.ts";
+import { loadPhoton } from "../../utils/photon.ts";
 import type { FullscreenExitOutput } from "../../core/settings-manager.ts";
 import { InteractiveMode, type InteractiveModeOptions } from "../../modes/interactive/interactive-mode.ts";
 import { initTheme, setThemeJsonValidator, stopThemeWatcher } from "../../modes/interactive/theme/theme.ts";
 import { validateThemeJson } from "../../modes/interactive/theme/theme-schema.ts";
+import { createDiscoveryTools } from "./discovery-tools.ts";
 import { createDurableTuiSession } from "./durable-agent-session.ts";
 import { loadEnabledPackages, readGlobalPackages, resolveExtensionBootPlan } from "./extension-picker.ts";
 import { resolveExtensionBootMode } from "./extensions-manager.ts";
@@ -390,10 +400,34 @@ export class DurableTuiInteractiveMode extends InteractiveMode {
 	}
 }
 
+async function runAotSelfTest(): Promise<void> {
+	const nativePlatform = process.platform === "win32" ? "win32" : process.platform;
+	const nativeName = process.platform === "linux" ? "linux-platform-x11.node" : `${process.platform}-platform.node`;
+	const requiredPaths = [
+		getQuickJSWasmPath(),
+		getThemesDir(),
+		getInteractiveAssetsDir(),
+		getExportTemplateDir(),
+		join(getPackageDir(), "native", nativePlatform, "prebuilds", `${nativePlatform}-${process.arch}`, nativeName),
+	];
+	const missing = requiredPaths.filter((path) => !existsSync(path));
+	if (missing.length > 0) throw new Error(`missing embedded assets: ${missing.join(", ")}`);
+	if ((await loadPhoton()) === null) throw new Error("embedded Photon WASM could not be loaded");
+	const { sandbox } = createDiscoveryTools({ models: false });
+	const result = await sandbox.execute("return 20 + 22");
+	if (!result.ok || result.value !== 42) throw new Error(`codemode self-test failed: ${JSON.stringify(result)}`);
+	await sandbox.close();
+	process.stdout.write("aot-self-test: ok\n");
+}
+
 // The released bundle's launcher imports this module and calls main();
 // source runs reach it through the direct-execution guard below.
 export async function main(): Promise<void> {
 	const rawArgv = process.argv.slice(2);
+	if (rawArgv.includes("--self-test-aot")) {
+		await runAotSelfTest();
+		return;
+	}
 	// Version takes precedence over every other mode and must not touch sessions,
 	// extensions, or the network.
 	if (parseUpstreamArgs(rawArgv).version) {
@@ -662,6 +696,6 @@ function isDirectExecution(): boolean {
 	}
 }
 
-if (isDirectExecution()) {
+if (!isBunBinary && isDirectExecution()) {
 	await main();
 }

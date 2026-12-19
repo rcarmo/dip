@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +15,14 @@ export interface NativeModuleCandidateOptions {
 export function getNativeModuleCandidates(nativePath: string, options: NativeModuleCandidateOptions = {}): string[] {
 	const moduleDir = dirname(fileURLToPath(options.moduleUrl ?? import.meta.url));
 	const candidates: string[] = [];
+	let packageDir = moduleDir;
+	while (packageDir !== dirname(packageDir)) {
+		if (existsSync(join(packageDir, "package.json"))) {
+			candidates.push(join(packageDir, nativePath));
+			break;
+		}
+		packageDir = dirname(packageDir);
+	}
 
 	try {
 		const packageEntry = (options.resolvePackage ?? moduleRequire.resolve)(TUI_PACKAGE_NAME);

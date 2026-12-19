@@ -27,6 +27,12 @@ export type { PhotonImage as PhotonImageType } from "@silvia-odwyer/photon-node"
 type ReadFileSync = typeof fs.readFileSync;
 
 const WASM_FILENAME = "photon_rs_bg.wasm";
+let embeddedWasmPath: string | undefined;
+
+/** Set the Photon WASM path embedded in a compiled Bun executable. */
+export function setEmbeddedPhotonWasmPath(path: string): void {
+	embeddedWasmPath = path;
+}
 
 // Lazy-loaded photon module
 let photonModule: typeof import("@silvia-odwyer/photon-node") | null = null;
@@ -45,6 +51,7 @@ function pathOrNull(file: PathOrFileDescriptor): string | null {
 function getFallbackWasmPaths(): string[] {
 	const execDir = path.dirname(process.execPath);
 	return [
+		...(embeddedWasmPath === undefined ? [] : [embeddedWasmPath]),
 		path.join(execDir, WASM_FILENAME),
 		path.join(execDir, "photon", WASM_FILENAME),
 		path.join(process.cwd(), WASM_FILENAME),

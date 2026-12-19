@@ -132,6 +132,7 @@ echo "==> Bundling the durable TUI runtime with Bun 1.5..."
 (
 	cd "$source_stage/packages/coding-agent"
 	"$bun_bin" build --target=bun --conditions=source --production \
+		--metafile="$bundle_stage/aot-prebundle.json" \
 		--outdir="$bundle_stage/src" --entry-naming='[dir]/[name].[ext]' \
 		./src/experimental/durable-tui/bun-entry.ts \
 		./src/utils/image-resize-worker.ts \
@@ -150,14 +151,23 @@ cp "$source_stage/packages/coding-agent/package.json" \
 cp -r "$source_stage/packages/coding-agent/docs" \
 	"$source_stage/packages/coding-agent/examples" \
 	"$bundle_stage/"
-mkdir -p "$bundle_stage/src/modes/interactive" "$bundle_stage/src/core"
-cp -r "$source_stage/packages/coding-agent/src/modes/interactive/theme" \
-	"$source_stage/packages/coding-agent/src/modes/interactive/assets" \
-	"$bundle_stage/src/modes/interactive/"
-cp -r "$source_stage/packages/coding-agent/src/core/export-html" "$bundle_stage/src/core/"
-cp -r "$source_stage/packages/tui/native" "$bundle_stage/src/native"
-cp node_modules/@silvia-odwyer/photon-node/photon_rs_bg.wasm "$bundle_stage/photon_rs_bg.wasm"
+cp -r "$source_stage/packages/coding-agent/src/modes/interactive/theme" "$bundle_stage/theme"
+cp -r "$source_stage/packages/coding-agent/src/modes/interactive/assets" "$bundle_stage/assets"
+cp -r "$source_stage/packages/coding-agent/src/core/export-html" "$bundle_stage/export-html"
+cp -r "$source_stage/packages/tui/native" "$bundle_stage/native"
 ln -s "$(pwd)/node_modules" "$bundle_stage/node_modules"
+
+mapfile -t wasm_assets < <(find "$bundle_stage/src" -maxdepth 1 -type f -name '*.wasm' -print)
+if [[ "${#wasm_assets[@]}" -lt 2 ]]; then
+	echo "Bun prebundle did not emit the expected WASM assets" >&2
+	exit 1
+fi
+asset_args=()
+for asset in "${wasm_assets[@]}"; do
+	asset_args+=(--asset "${asset#$bundle_stage/}")
+done
+
+"$bun_bin" scripts/audit-aot-bundle.ts "$bundle_stage/aot-prebundle.json" "$bundle_stage" "$bundle_stage/src"
 
 binary_name="pi-durable-tui-$version-$platform"
 binary_path="$output_dir/$binary_name"
@@ -179,11 +189,11 @@ echo "==> AOT-compiling one self-contained executable for $platform..."
 		--asset CHANGELOG.md \
 		--asset docs \
 		--asset examples \
-		--asset src/modes/interactive/theme \
-		--asset src/modes/interactive/assets \
-		--asset src/core/export-html \
-		--asset src/native \
-		--asset photon_rs_bg.wasm \
+		--asset theme \
+		--asset assets \
+		--asset export-html \
+		--asset native \
+		"${asset_args[@]}" \
 		./src/experimental/durable-tui/bun-entry.js \
 		./src/utils/image-resize-worker.js \
 		./src/extensions/codemode/worker.js \
@@ -207,6 +217,18 @@ archive="$output_dir/pi-durable-tui-$version-$platform.tar.gz"
 tar -czf "$archive" -C "$output_dir" "$binary_name"
 write_sha256 "$binary_path"
 write_sha256 "$archive"
+
+echo "==> Smoke-testing the isolated one-file executable..."
+smoke_dir="$build_root/smoke"
+rm -rf "$smoke_dir"
+mkdir -p "$smoke_dir/bin" "$smoke_dir/home" "$smoke_dir/work"
+cp "$binary_path" "$smoke_dir/bin/pi-durable-tui"
+(
+	cd "$smoke_dir/work"
+	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/pi-durable-tui" --self-test-aot
+	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/pi-durable-tui" --version
+	HOME="$smoke_dir/home" PI_SKIP_VERSION_CHECK=1 "$smoke_dir/bin/pi-durable-tui" --list >/dev/null
+)
 
 echo "==> Built one-file executable:"
 ls -lh "$binary_path" "$archive"
