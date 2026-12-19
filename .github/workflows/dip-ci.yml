@@ -1,5 +1,5 @@
 # CI for dip, the Bun AOT fork layer.
-# All build artifacts stay in RUNNER_TEMP; the checkout remains source-only.
+# Build both supported Linux architectures on native runners.
 name: CI
 
 on:
@@ -17,9 +17,19 @@ concurrency:
 
 jobs:
   dip:
-    name: Check, Test & AOT Build
-    runs-on: ubuntu-latest
+    name: Check, test and build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux-x64
+            artifact: x64
+          - runner: ubuntu-24.04-arm
+            platform: linux-arm64
+            artifact: arm64
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +41,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev fd-find ripgrep
-          sudo ln -s "$(which fdfind)" /usr/local/bin/fd
+          sudo ln -sf "$(which fdfind)" /usr/local/bin/fd
 
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
@@ -42,25 +52,28 @@ jobs:
       - name: Test fork layer
         run: make test BUN="$(command -v bun)"
 
-      - name: Build Bun AOT executable
-        run: make binary BUN="$(command -v bun)"
+      - name: Build native AOT executable
+        run: ./scripts/build-dip-release.sh --platform "${{ matrix.platform }}"
 
-      - name: Smoke-test the isolated executable
+      - name: Smoke-test the archive
         run: |
           set -euo pipefail
           stage="$RUNNER_TEMP/dip/smoke"
           mkdir -p "$stage/home" "$stage/work" "$stage/bin"
-          archive=("$RUNNER_TEMP/dip/release"/dip-*-linux-x64.tar.gz)
+          archive=("$RUNNER_TEMP/dip/release"/dip-*-${{ matrix.platform }}.tar.gz)
           tar -xzf "${archive[0]}" -C "$stage/bin"
           binary=("$stage/bin"/dip-*)
           cd "$stage/work"
-          HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --help
-          HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --list
+          HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --self-test-aot
+          HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --help >/dev/null
+          HOME="$stage/home" PI_SKIP_VERSION_CHECK=1 "${binary[0]}" --list >/dev/null
 
       - name: Upload the executable archive
         uses: actions/upload-artifact@v4
         with:
-          name: dip-linux-x64
-          path: ${{ runner.temp }}/dip/release/*
+          name: dip-${{ matrix.artifact }}
+          path: |
+            ${{ runner.temp }}/dip/release/*.tar.gz
+            ${{ runner.temp }}/dip/release/*.tar.gz.sha256
           if-no-files-found: error
           retention-days: 7

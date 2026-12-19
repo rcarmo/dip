@@ -1,8 +1,12 @@
 # dip
 
-`dip` is an experimental Bun 1.5 AOT build of the [earendil-works/pi](https://github.com/earendil-works/pi) TUI on its durable SQLite session backend. It packages the application as one standalone executable.
+<p align="center">
+  <img src="assets/dip.svg" alt="dip pixel logo" width="280" height="200">
+</p>
 
-The name comes from holiday cheer: eggnog on the table, hot chocolate nearby and things ready for dipping. The original durable-TUI fork and much of its session work were created by [@fan56](https://github.com/fan56). This repository preserves that work and gives the Bun AOT build a short name.
+`dip` is an experimental Bun 1.5 AOT build of the [earendil-works/pi](https://github.com/earendil-works/pi) TUI on its durable SQLite session backend. It packages the application as one standalone executable; the Linux x64 executable is 139 MiB.
+
+The name comes from holiday cheer: eggnog on the table, hot chocolate nearby and things ready for dipping. The original durable-TUI fork and much of its session work were created by [@fan56](https://github.com/fan56). This repository preserves that work, adds a shorter name, and fixes the AOT build: it embeds QuickJS, Photon, workers and native helpers, audits the bundle for external imports, and verifies codemode in an isolated executable before release.
 
 ## Install
 
