@@ -105,6 +105,13 @@ export type { TuiArgs } from "./cli-args.ts";
  * `.ts` sibling first keeps source runs (and any future .ts-preserving build)
  * working, and the `.js` sibling is what the release archive relies on.
  */
+const BUNDLED_EXTENSION_NAMES = [
+	"sessions-extension",
+	"extensions-manager",
+	"activity-panel",
+	"session-guard",
+] as const;
+
 function resolveSiblingExtension(relativeBase: string): string {
 	const moduleUrl = isBunBinary
 		? pathToFileURL(join(getPackageDir(), "src", "experimental", "durable-tui", "main.ts"))
@@ -325,6 +332,7 @@ async function runAotSelfTest(): Promise<void> {
 		getInteractiveAssetsDir(),
 		getExportTemplateDir(),
 		join(getPackageDir(), "native", nativePlatform, "prebuilds", `${nativePlatform}-${process.arch}`, nativeName),
+		...BUNDLED_EXTENSION_NAMES.map((name) => resolveSiblingExtension(`./${name}`)),
 	];
 	const missing = requiredPaths.filter((path) => !existsSync(path));
 	if (missing.length > 0) throw new Error(`missing embedded assets: ${missing.join(", ")}`);
@@ -473,10 +481,7 @@ export async function main(): Promise<void> {
 		extraExtensions: [
 			...bootFlags.extraExtensions,
 			...packageBootSources,
-			resolveSiblingExtension("./sessions-extension"),
-			resolveSiblingExtension("./extensions-manager"),
-			resolveSiblingExtension("./activity-panel"),
-			resolveSiblingExtension("./session-guard"),
+			...BUNDLED_EXTENSION_NAMES.map((name) => resolveSiblingExtension(`./${name}`)),
 		],
 	};
 	const sessionFlags = { cwd, ...baseOptions };

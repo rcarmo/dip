@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -51,6 +51,13 @@ function runBun(args: string[]): Promise<RunResult> {
 }
 
 describe("durable-tui source entry", () => {
+	it("embeds runtime-loaded extension entrypoints as AOT assets", () => {
+		const buildScript = readFileSync(resolve(repoRoot, "scripts/build-dip-release.sh"), "utf8");
+		for (const name of ["sessions-extension", "extensions-manager", "activity-panel", "session-guard"]) {
+			expect(buildScript).toContain(`--asset src/experimental/durable-tui/${name}.js`);
+		}
+	});
+
 	it("does not start the TUI when main.ts is imported", async () => {
 		const script = `const mod = await import(${JSON.stringify(pathToFileURL(mainPath).href)}); console.log(typeof mod.main);`;
 		const result = await runBun(["-e", script]);

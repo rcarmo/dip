@@ -193,6 +193,10 @@ echo "==> AOT-compiling one self-contained executable for $platform..."
 		--asset assets \
 		--asset export-html \
 		--asset native \
+		--asset src/experimental/durable-tui/sessions-extension.js \
+		--asset src/experimental/durable-tui/extensions-manager.js \
+		--asset src/experimental/durable-tui/activity-panel.js \
+		--asset src/experimental/durable-tui/session-guard.js \
 		"${asset_args[@]}" \
 		./src/experimental/durable-tui/bun-entry.js \
 		./src/utils/image-resize-worker.js \
