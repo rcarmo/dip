@@ -746,7 +746,7 @@ describe("durable-tui facade import seeding", () => {
 		const actualMeta = await vi.importActual<typeof import("../src/experimental/durable-tui/session-meta.ts")>(
 			"../src/experimental/durable-tui/session-meta.ts",
 		);
-		vi.mocked(writeInitialMeta).mockImplementationOnce((target, seed) => actualMeta.writeInitialMeta(target, seed));
+		vi.mocked(writeInitialMeta).mockImplementation((target, seed) => actualMeta.writeInitialMeta(target, seed));
 		const sidecar: DurableTuiSessionSidecarSeed = {
 			title: "Imported session",
 			name: "imported-name",
@@ -759,21 +759,25 @@ describe("durable-tui facade import seeding", () => {
 			},
 			parent: { id: "parent-session", entryId: "7", position: "at" },
 		};
-		await openFacade(location, undefined, { sidecar });
+		try {
+			await openFacade(location, undefined, { sidecar });
 
-		expect(vi.mocked(writeInitialMeta)).toHaveBeenCalledWith(location, sidecar);
-		const stored = JSON.parse(readFileSync(join(location.directory, "session.json"), "utf-8")) as Record<
-			string,
-			unknown
-		>;
-		expect(stored).toMatchObject({
-			id: SESSION_ID_A,
-			cwd: location.cwd,
-			title: "Imported session",
-			name: "imported-name",
-			importedFrom: sidecar.importedFrom,
-			parent: sidecar.parent,
-		});
+			expect(vi.mocked(writeInitialMeta)).toHaveBeenCalledWith(location, sidecar);
+			const stored = JSON.parse(readFileSync(join(location.directory, "session.json"), "utf-8")) as Record<
+				string,
+				unknown
+			>;
+			expect(stored).toMatchObject({
+				id: SESSION_ID_A,
+				cwd: location.cwd,
+				title: "Imported session",
+				name: "imported-name",
+				importedFrom: sidecar.importedFrom,
+				parent: sidecar.parent,
+			});
+		} finally {
+			vi.mocked(writeInitialMeta).mockImplementation(async () => undefined);
+		}
 	});
 
 	test("throws a verification error and releases the location when the imported projection mismatches", async () => {
