@@ -146,7 +146,7 @@ echo "==> Bundling the durable TUI runtime with Bun 1.5..."
 # Arrange the prebundle exactly as the Bun executable's virtual filesystem.
 cp "$source_stage/packages/coding-agent/package.json" \
 	"$source_stage/packages/coding-agent/README.md" \
-	"$source_stage/packages/coding-agent/CHANGELOG.md" \
+	"$source_stage/CHANGELOG.md" \
 	"$bundle_stage/"
 cp -r "$source_stage/packages/coding-agent/docs" \
 	"$source_stage/packages/coding-agent/examples" \

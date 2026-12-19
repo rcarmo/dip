@@ -55,6 +55,7 @@ class SessionSelectorHeader implements Component {
 	private statusMessage: { type: "info" | "error"; message: string } | null = null;
 	private statusTimeout: ReturnType<typeof setTimeout> | null = null;
 	private showRenameHint = false;
+	private allowDelete = true;
 
 	constructor(scope: SessionScope, sortMode: SortMode, nameFilter: NameFilter, requestRender: () => void) {
 		this.scope = scope;
@@ -91,6 +92,10 @@ class SessionSelectorHeader implements Component {
 
 	setShowRenameHint(show: boolean): void {
 		this.showRenameHint = show;
+	}
+
+	setAllowDelete(show: boolean): void {
+		this.allowDelete = show;
 	}
 
 	setConfirmingDeletePath(path: string | null): void {
@@ -156,12 +161,11 @@ class SessionSelectorHeader implements Component {
 		} else {
 			const pathState = this.showPath ? "(on)" : "(off)";
 			const sep = theme.fg("muted", " · ");
-			const hint1 =
-				keyHint("tui.input.tab", "scope") + sep + theme.fg("muted", 're:<pattern> regex · "phrase" exact');
+			const hint1 = keyHint("tui.input.tab", "scope") + sep + theme.fg("muted", 're:<pattern> regex · "phrase" exact');
 			const hint2Parts = [
 				keyHint("app.session.toggleSort", "sort"),
 				keyHint("app.session.toggleNamedFilter", "named"),
-				keyHint("app.session.delete", "delete"),
+				...(this.allowDelete ? [keyHint("app.session.delete", "delete")] : []),
 				keyHint("app.session.togglePath", `path ${pathState}`),
 			];
 			if (this.showRenameHint) {
@@ -289,6 +293,7 @@ class SessionList implements Component, Focusable {
 	private showPath = false;
 	private confirmingDeletePath: string | null = null;
 	private currentSessionPathKey?: string;
+	private allowDelete: boolean;
 	public onSelect?: (sessionPath: string) => void;
 	public onCancel?: () => void;
 	public onExit: () => void = () => {};
@@ -319,6 +324,7 @@ class SessionList implements Component, Focusable {
 		nameFilter: NameFilter,
 		keybindings: KeybindingsManager,
 		currentSessionFilePath?: string,
+		allowDelete = true,
 	) {
 		this.allSessions = sessions;
 		this.filteredSessions = [];
@@ -328,6 +334,7 @@ class SessionList implements Component, Focusable {
 		this.nameFilter = nameFilter;
 		this.keybindings = keybindings;
 		this.currentSessionPathKey = currentSessionFilePath ? getSessionPathKey(currentSessionFilePath) : undefined;
+		this.allowDelete = allowDelete;
 		this.filterSessions("");
 
 		// Handle Enter in search input - select current item
@@ -588,7 +595,7 @@ class SessionList implements Component, Focusable {
 
 		// Ctrl+D: initiate delete confirmation (useful on terminals that don't distinguish Ctrl+Backspace from Backspace)
 		if (kb.matches(keyData, "app.session.delete")) {
-			this.startDeleteConfirmationForSelectedSession();
+			if (this.allowDelete) this.startDeleteConfirmationForSelectedSession();
 			return;
 		}
 
@@ -603,7 +610,7 @@ class SessionList implements Component, Focusable {
 
 		// Ctrl+Backspace: non-invasive convenience alias for delete
 		// Only triggers deletion when the query is empty; otherwise it is forwarded to the input
-		if (kb.matches(keyData, "app.session.deleteNoninvasive")) {
+		if (kb.matches(keyData, "app.session.deleteNoninvasive") && this.allowDelete) {
 			if (this.searchInput.getValue().length > 0) {
 				this.handleSearchInput(keyData);
 				return;
@@ -789,6 +796,7 @@ export class SessionSelectorComponent extends Container implements Focusable {
 			renameSession?: (sessionPath: string, currentName: string | undefined) => Promise<void>;
 			showRenameHint?: boolean;
 			keybindings?: KeybindingsManager;
+			allowDelete?: boolean;
 		},
 		currentSessionFilePath?: string,
 	) {
@@ -802,6 +810,8 @@ export class SessionSelectorComponent extends Container implements Focusable {
 		this.renameSession = renameSession;
 		this.canRename = !!renameSession;
 		this.header.setShowRenameHint(options?.showRenameHint ?? this.canRename);
+		const allowDelete = options?.allowDelete ?? true;
+		this.header.setAllowDelete(allowDelete);
 
 		// Create session list (starts empty, will be populated after load)
 		this.sessionList = new SessionList(
@@ -811,6 +821,7 @@ export class SessionSelectorComponent extends Container implements Focusable {
 			this.nameFilter,
 			this.keybindings,
 			currentSessionFilePath,
+			allowDelete,
 		);
 
 		this.buildBaseLayout(this.sessionList);
@@ -864,6 +875,7 @@ export class SessionSelectorComponent extends Container implements Focusable {
 
 		// Handle session deletion
 		this.sessionList.onDeleteSession = async (sessionPath: string) => {
+			if (!allowDelete) return;
 			const result = await deleteSessionFile(sessionPath);
 
 			if (result.ok) {

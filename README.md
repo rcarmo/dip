@@ -24,6 +24,7 @@ The executable contains the Bun runtime, QuickJS and Photon WASM, workers, the n
 ```bash
 ./dip                         # start or create a session
 ./dip -c                      # continue the newest session for this directory
+./dip -r                      # choose a durable session in the interactive picker
 ./dip --list                  # list durable sessions for this directory
 ./dip --session <id>          # open a durable session
 ./dip -p "prompt"             # print mode

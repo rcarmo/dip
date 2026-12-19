@@ -126,6 +126,25 @@ export async function listSessions(root: string): Promise<TuiSessionSummary[]> {
 	return summaries;
 }
 
+/** List durable sessions across every per-cwd partition under the given dip root. */
+export async function listAllSessions(sessionsRoot: string): Promise<TuiSessionSummary[]> {
+	let partitions: Dirent[];
+	try {
+		partitions = await readdir(sessionsRoot, { withFileTypes: true });
+	} catch {
+		return [];
+	}
+	const summaries = (
+		await Promise.all(
+			partitions
+				.filter((entry) => entry.isDirectory() && /^[0-9a-f]{24}$/u.test(entry.name))
+				.map((entry) => listSessions(join(sessionsRoot, entry.name))),
+		)
+	).flat();
+	summaries.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+	return summaries;
+}
+
 /**
  * Find an already imported session in one sessions root by its content hash
  * (ticket 016 §4.1.3/§4.1.4). Directories whose sidecar is missing/corrupt or

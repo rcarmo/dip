@@ -28,7 +28,7 @@ requireText("scripts/build-dip-release.sh", 'archive="$output_dir/dip-$version-$
 requireText(".github/workflows/dip-release.yml", "./scripts/build-dip-release.sh");
 requireText(".github/workflows/dip-release.yml", "runner.temp }}/dip/release");
 requireText(".github/workflows/dip-ci.yml", "runner.temp }}/dip/release");
-requireText("packages/coding-agent/src/experimental/durable-tui/main.ts", "usage: dip ");
+requireText("packages/coding-agent/src/experimental/durable-tui/cli-args.ts", "usage: dip ");
 requireText("packages/coding-agent/src/experimental/durable-tui/main.ts", "`dip ${VERSION}\\n`");
 requireText(
 	"packages/coding-agent/src/experimental/durable-tui/update-check.ts",
@@ -51,6 +51,7 @@ const activeFiles = [
 	"scripts/prepare-dip-stage.sh",
 	"packages/coding-agent/tsconfig.build.durable.json",
 	"packages/coding-agent/src/experimental/durable-tui/main.ts",
+	"packages/coding-agent/src/experimental/durable-tui/cli-args.ts",
 	"packages/coding-agent/src/experimental/durable-tui/update-check.ts",
 ];
 for (const path of activeFiles) {

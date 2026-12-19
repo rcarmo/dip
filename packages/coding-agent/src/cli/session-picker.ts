@@ -17,6 +17,7 @@ export async function selectSession(
 	currentSessionsLoader: SessionsLoader,
 	allSessionsLoader: SessionsLoader,
 	settingsManager: SettingsManager,
+	options?: { allowDelete?: boolean },
 ): Promise<string | null> {
 	const ui = await createStartupTui(settingsManager);
 	return new Promise((resolve) => {
@@ -48,7 +49,7 @@ export async function selectSession(
 				void stopUi().then(() => process.exit(0));
 			},
 			() => ui.requestRender(),
-			{ showRenameHint: false, keybindings },
+			{ showRenameHint: false, keybindings, allowDelete: options?.allowDelete },
 		);
 
 		ui.addChild(selector);

@@ -4,6 +4,7 @@
 //
 // A deliberate subset of stable's flags:
 //   --continue, -c          attach the newest durable session for this cwd
+//   --resume, -r            choose a durable session in an interactive picker
 //   --provider P --model M  explicit initial model
 //   --no-extensions, -ne    load no global settings package; manifest untouched
 //   --with-extensions       ignore the disabled list and load every global package
@@ -31,6 +32,7 @@ import { parseArgs as parseUpstreamArgs } from "../../cli/args.ts";
 import {
 	getExportTemplateDir,
 	getInteractiveAssetsDir,
+	getAgentDir,
 	getPackageDir,
 	getQuickJSWasmPath,
 	getThemesDir,
@@ -40,10 +42,11 @@ import {
 import { AgentSessionRuntime, type CreateAgentSessionRuntimeFactory } from "../../core/agent-session-runtime.ts";
 import { takeOverStdout } from "../../core/output-guard.ts";
 import { loadPhoton } from "../../utils/photon.ts";
-import type { FullscreenExitOutput } from "../../core/settings-manager.ts";
+import { type FullscreenExitOutput, SettingsManager } from "../../core/settings-manager.ts";
 import { InteractiveMode, type InteractiveModeOptions } from "../../modes/interactive/interactive-mode.ts";
 import { initTheme, setThemeJsonValidator, stopThemeWatcher } from "../../modes/interactive/theme/theme.ts";
 import { validateThemeJson } from "../../modes/interactive/theme/theme-schema.ts";
+import { parseArgs, shouldUseResumePicker } from "./cli-args.ts";
 import { createDiscoveryTools } from "./discovery-tools.ts";
 import { createDurableTuiSession } from "./durable-agent-session.ts";
 import { loadEnabledPackages, readGlobalPackages, resolveExtensionBootPlan } from "./extension-picker.ts";
@@ -79,6 +82,7 @@ import type {
 import { createForkPlanDeps, planStockImport } from "./session-import-wiring.ts";
 import { migrateLegacySessionsRoot, tuiSessionsRoot } from "./session-location.ts";
 import { findImportedByHash, listSessions, readMeta } from "./session-meta.ts";
+import { selectDurableSession } from "./session-picker.ts";
 import {
 	createGlobalSwitchHostSeam,
 	createRuntimeFactory,
@@ -87,6 +91,9 @@ import {
 	setFatalSwitchTeardownHandler,
 } from "./session-switch-host.ts";
 import { checkForDurableTuiUpdate } from "./update-check.ts";
+
+export { parseArgs, shouldUseResumePicker } from "./cli-args.ts";
+export type { TuiArgs } from "./cli-args.ts";
 
 /**
  * Fork layer: resolve a bundling-agnostic path to one of the entry's sibling
@@ -257,97 +264,6 @@ function forkHostError(code: ForkPlanErrorCode | "currentUnavailable", message: 
 	return Object.assign(new Error(message), { code });
 }
 
-interface TuiArgs {
-	continueSession: boolean;
-	sessionId: string | undefined;
-	provider: string | undefined;
-	model: string | undefined;
-	noExtensions: boolean;
-	withExtensions: boolean;
-	extraExtensions: string[];
-	systemPrompt: string | undefined;
-	appendSystemPrompt: string[];
-	list: boolean;
-}
-
-function parseArgs(argv: readonly string[]): TuiArgs {
-	const args: TuiArgs = {
-		continueSession: false,
-		sessionId: undefined,
-		provider: undefined,
-		model: undefined,
-		noExtensions: false,
-		withExtensions: false,
-		extraExtensions: [],
-		systemPrompt: undefined,
-		appendSystemPrompt: [],
-		list: false,
-	};
-	for (let i = 0; i < argv.length; i++) {
-		const arg = argv[i];
-		const value = () => {
-			const next = argv[++i];
-			if (next === undefined) {
-				console.error(`dip: ${arg} requires a value`);
-				process.exit(1);
-			}
-			return next;
-		};
-		switch (arg) {
-			case "--continue":
-			case "-c":
-				args.continueSession = true;
-				break;
-			case "--provider":
-				args.provider = value();
-				break;
-			case "--model":
-				args.model = value();
-				break;
-			case "--no-extensions":
-			case "-ne":
-				args.noExtensions = true;
-				break;
-			case "--with-extensions":
-				args.withExtensions = true;
-				break;
-			case "--extension":
-			case "-e":
-				args.extraExtensions.push(value());
-				break;
-			case "--system-prompt":
-				args.systemPrompt = value();
-				break;
-			case "--append-system-prompt":
-				args.appendSystemPrompt.push(value());
-				break;
-			case "--session":
-				args.sessionId = value();
-				break;
-			case "--list":
-				args.list = true;
-				break;
-			case "--help":
-			case "-h":
-				process.stdout.write(
-					"usage: dip [--continue|-c] [--session ID] [--provider P --model M] [--no-extensions|-ne] [--with-extensions] [-e PATH]... [--system-prompt TEXT] [--append-system-prompt TEXT]... [--list] [--version|-v]\n" +
-						"       dip -p [prompt] [--mode text|json] [--session ID] [--provider P --model M] [-e PATH]...\n" +
-						"       dip --mode rpc [--session ID] [--provider P --model M] [-e PATH]...\n",
-				);
-				process.exit(0);
-				break;
-			default:
-				if (arg.startsWith("--provider=")) args.provider = arg.slice("--provider=".length);
-				else if (arg.startsWith("--model=")) args.model = arg.slice("--model=".length);
-				else {
-					console.error(`dip: unknown argument ${arg}`);
-					process.exit(1);
-				}
-		}
-	}
-	return args;
-}
-
 // Fork startup notice: check the fork's own npm release line, never upstream
 // pi's. Upstream's check is disabled in the interactive path through the
 // supported PI_SKIP_VERSION_CHECK env flag.
@@ -441,7 +357,7 @@ export async function main(): Promise<void> {
 	if (entry.path !== "interactive") takeOverStdout();
 	// Upstream main.ts rejects @file arguments for RPC mode before any boot.
 	rejectRpcFileArgs(entry);
-	const cwd = realpathSync(process.cwd());
+	let cwd = realpathSync(process.cwd());
 	// Carry pre-rename sessions (durable-p1-sessions) over before anything reads
 	// the sessions root — --list, clean boots, and full-mode boots all attach.
 	migrateLegacySessionsRoot();
@@ -463,6 +379,20 @@ export async function main(): Promise<void> {
 				}
 			}
 			process.exit(0);
+		}
+		// An explicit --session is authoritative; --resume supplies an id only
+		// when the user did not already name one. Cancellation exits without
+		// creating a replacement session.
+		if (shouldUseResumePicker(args)) {
+			const settingsManager = SettingsManager.create(cwd, getAgentDir(), { projectTrusted: false });
+			const selected = await selectDurableSession(cwd, settingsManager);
+			if (selected === null) {
+				console.log(chalk.dim("No session selected"));
+				process.exit(0);
+			}
+			cwd = realpathSync(selected.cwd);
+			args.continueSession = false;
+			args.sessionId = selected.id;
 		}
 		bootFlags = args;
 	}

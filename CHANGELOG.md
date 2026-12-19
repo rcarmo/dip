@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1 — 2026-12-19
+
+### Added
+
+- `--resume` and `-r` now open a searchable durable-session picker before startup. The picker lists sessions from the current directory and all known directories, skips missing or actively locked databases, supports cancellation and preserves an explicit `--session` selection.
+
+### Changed
+
+- Startup notes and `/changelog` now read dip's root changelog. Relative links point at `rcarmo/dip` and the displayed release tag instead of upstream Pi paths.
+
+### Credits
+
+The original durable-TUI work was created by [@fan56](https://github.com/fan56). The core TUI, providers, extension system, MCP implementation and durable runtime come from [earendil-works/pi](https://github.com/earendil-works/pi).
+
 ## 0.1.0 — 2026-12-19
 
 ### Added

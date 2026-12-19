@@ -487,9 +487,11 @@ export function getExamplesPath(): string {
 	return resolve(join(getPackageDir(), "examples"));
 }
 
-/** Get path to CHANGELOG.md */
+/** Get the dip root changelog, or its embedded root copy in the Bun executable. */
 export function getChangelogPath(): string {
-	return resolve(join(getPackageDir(), "CHANGELOG.md"));
+	if (isBunBinary) return resolve(join(getPackageDir(), "CHANGELOG.md"));
+	const rootChangelog = resolve(join(getPackageDir(), "..", "..", "CHANGELOG.md"));
+	return existsSync(rootChangelog) ? rootChangelog : resolve(join(getPackageDir(), "CHANGELOG.md"));
 }
 
 /**

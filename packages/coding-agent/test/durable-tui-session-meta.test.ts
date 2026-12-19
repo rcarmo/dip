@@ -6,6 +6,7 @@ import type { ImportedFromRecord } from "../src/experimental/durable-tui/session
 import type { TuiSessionLocation } from "../src/experimental/durable-tui/session-location.ts";
 import {
 	findImportedByHash,
+	listAllSessions,
 	metaPath,
 	readMeta,
 	updateMeta,
@@ -165,5 +166,26 @@ describe("durable-tui session meta", () => {
 	test("findImportedByHash returns undefined when the root is missing", async () => {
 		const root = await tempRoot();
 		expect(await findImportedByHash(join(root, "missing"), "hash")).toBeUndefined();
+	});
+
+	test("listAllSessions spans cwd partitions and sorts by latest update", async () => {
+		const root = await tempRoot();
+		const newer = location(join(root, "aaaaaaaaaaaaaaaaaaaaaaaa"), SESSION_ID_A, "/newer");
+		const older = location(join(root, "bbbbbbbbbbbbbbbbbbbbbbbb"), SESSION_ID_B, "/older");
+		await mkdir(newer.directory, { recursive: true });
+		await mkdir(older.directory, { recursive: true });
+		await writeSidecar(newer.directory, {
+			id: newer.id,
+			cwd: newer.cwd,
+			createdAt: "2026-01-01T00:00:00.000Z",
+			updatedAt: "2026-01-03T00:00:00.000Z",
+		});
+		await writeSidecar(older.directory, {
+			id: older.id,
+			cwd: older.cwd,
+			createdAt: "2026-01-01T00:00:00.000Z",
+			updatedAt: "2026-01-02T00:00:00.000Z",
+		});
+		expect((await listAllSessions(root)).map((session) => session.id)).toEqual([SESSION_ID_A, SESSION_ID_B]);
 	});
 });
