@@ -90,6 +90,10 @@ let elapsedTicker: ReturnType<typeof setInterval> | undefined;
 let nativeThinkingVisible = false;
 let thinkingSetting: ThinkingSetting = "auto";
 let thinkPanelDetected = false;
+// Session-start loads are asynchronous. A `/activity` command that runs while
+// the file read is in flight must win; otherwise a stale config can overwrite
+// the command's in-memory choice and the next thinking phase gets the wrong owner.
+let configRevision = 0;
 
 function requestRender(): void {
 	tui?.requestRender();
@@ -132,7 +136,9 @@ function reset(): void {
 
 async function loadConfig(): Promise<void> {
 	// Reset to defaults synchronously so a missing config (or /reload) does not
-	// keep state from an earlier session.
+	// keep state from an earlier session. The revision keeps a completed file
+	// read from racing a later explicit /activity command (or another load).
+	const revision = ++configRevision;
 	enabled = true;
 	rows = DEFAULT_ROWS;
 	thinkingSetting = "auto";
@@ -142,6 +148,7 @@ async function loadConfig(): Promise<void> {
 			enabled?: unknown;
 			thinking?: unknown;
 		};
+		if (revision !== configRevision) return;
 		if (parsed.enabled === false) enabled = false;
 		if (typeof parsed.rows === "number" && (ALLOWED_ROWS as readonly number[]).includes(parsed.rows)) {
 			rows = parsed.rows;
@@ -449,6 +456,7 @@ export default function activityPanelExtension(pi: ExtensionAPI): void {
 					ctx.ui.notify(`未知参数 "${raw}"。用法 /activity think [auto|activity|off]`, "warning");
 					return;
 				}
+				configRevision++;
 				thinkingSetting = value as ThinkingSetting;
 				applyTranscriptThinkingVisibility(ctx);
 				requestRender();
@@ -456,6 +464,7 @@ export default function activityPanelExtension(pi: ExtensionAPI): void {
 				ctx.ui.notify(`活动面板: 思考属主 ${thinkingSetting}`, "info");
 				return;
 			}
+			configRevision++;
 			if (raw === "off") {
 				enabled = false;
 				reset();

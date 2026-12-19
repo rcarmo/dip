@@ -6,6 +6,7 @@
 
 - The standalone AOT executable now embeds its runtime-loaded session, extension, activity and guard modules. Fresh installs no longer show `ENOENT` errors for `sessions-extension`, `extensions-manager`, `activity-panel` or `session-guard` at startup.
 - The AOT self-test now verifies that all four runtime extension assets exist inside the executable before a release is accepted.
+- `/activity` commands now supersede an in-flight session-start config read, preventing a stale persisted setting from undoing a user's choice.
 
 ### Credits
 
