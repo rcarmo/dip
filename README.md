@@ -58,7 +58,7 @@ The TUI, providers, extension system, MCP implementation and durable runtime com
 
 ## Status
 
-This is experimental software. The supported release artefacts are the standalone binaries attached to GitHub Releases. Known durable-TUI differences are documented in [`packages/coding-agent/src/experimental/durable-tui/README.md`](packages/coding-agent/src/experimental/durable-tui/README.md).
+This is experimental software. The supported release artefacts are the standalone binaries attached to GitHub Releases. See the [Pi TUI feature parity map](docs/tui-parity.md) for supported switches, slash commands and differences. The [durable-TUI notes](packages/coding-agent/src/experimental/durable-tui/README.md) describe the session architecture.
 
 ## License
 
