@@ -274,8 +274,8 @@ describe("Tool Results with Images", () => {
 		});
 	});
 
-	describe.skipIf(!process.env.OPENROUTER_API_KEY)("OpenRouter Provider (gemini-3.5-flash)", () => {
-		const llm = getModel("openrouter", "google/gemini-3.5-flash");
+	describe.skipIf(!process.env.OPENROUTER_API_KEY)("OpenRouter Provider (glm-4.6v)", () => {
+		const llm = getModel("openrouter", "z-ai/glm-4.6v");
 
 		it("should handle tool result with only image", { retry: 3, timeout: 30000 }, async () => {
 			await handleToolWithImageResult(llm);

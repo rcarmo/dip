@@ -9,8 +9,14 @@ const rejectText = (path: string, pattern: RegExp) => {
 	if (pattern.test(content)) throw new Error(`${path} contains stale rename text: ${pattern}`);
 };
 
-const manifest = JSON.parse(read("package.json")) as { name?: string };
+const manifest = JSON.parse(read("package.json")) as { name?: string; version?: string; workspaces: string[] };
 if (manifest.name !== "dip") throw new Error(`package.json name is ${manifest.name ?? "missing"}; expected dip`);
+
+const version = read("VERSION").trim();
+for (const path of ["package.json", ...manifest.workspaces.map((dir) => `${dir}/package.json`)]) {
+	const { version: actual } = JSON.parse(read(path)) as { version?: string };
+	if (actual !== version) throw new Error(`${path} version is ${actual ?? "missing"}; expected ${version} (VERSION)`);
+}
 
 const lockRoot = read("bun.lock");
 if (!/"workspaces"\s*:\s*\{\s*""\s*:\s*\{\s*"name"\s*:\s*"dip"/u.test(lockRoot))

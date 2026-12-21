@@ -1,9 +1,9 @@
-dip 0.1.2 fixes the standalone AOT build's extension loading. The executable now embeds the runtime-loaded session, extension-manager, activity-panel and session-guard modules, so fresh installs do not report `ENOENT` errors during startup. The AOT self-test verifies all four extension assets before a build is packaged. It also prevents an in-flight activity-config read from overriding a later `/activity` command, which could make the wrong thinking owner take effect.
+dip 1.11.0 updates the standalone build to [Earendil Pi 1.11.0](https://github.com/earendil-works/pi/releases/tag/v1.11.0) and adopts its release number. Existing durable SQLite sessions stay in place; use `--continue` or `--resume` to reopen them.
 
-This patch keeps the 0.1.1 session picker and release-note work: `--resume`/`-r` opens a searchable durable-session picker, and startup release notes use dip's own changelog with links pinned to the `rcarmo/dip` release tag.
+- Declare [decision and image models](https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/docs/models.md#declare-decision-and-image-models) in `models.json`, or override built-in entries separately. The catalog includes Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium.
+- Long transcripts render more efficiently. `@` completion inserts plain paths, file tools preserve leading `@` and Unicode spaces, and Markdown links can open local files. Enable **Show link URLs** in `/settings` to see link destinations.
+- Session switches retire the previous model runtime, and shutdown waits for any credential writes it already started.
 
-dip is an experimental Bun 1.5 AOT build of the upstream Pi TUI on the durable SQLite session backend. The release contains a single executable and requires no external Node.js, Bun or `node_modules` installation.
+Unpack the archive for your platform and run `dip-1.11.0-<platform>`. The standalone executable requires no separate Bun, Node.js or `node_modules` installation.
 
 The durable-TUI work was started by [@fan56](https://github.com/fan56). The core TUI, providers, MCP support and durable runtime come from [earendil-works/pi](https://github.com/earendil-works/pi).
-
-Unpack the archive for your platform and run the contained executable. The filename is `dip-<version>-<platform>`.

@@ -4,7 +4,7 @@
   <img src="assets/dip.svg" alt="dip pixel logo" width="280" height="200">
 </p>
 
-`dip` is an experimental Bun 1.5 AOT build of the [earendil-works/pi](https://github.com/earendil-works/pi) TUI on its durable SQLite session backend. It packages the application as one standalone executable; the Linux x64 executable is 139 MiB.
+`dip` is an experimental Bun 1.5 AOT build of the [earendil-works/pi](https://github.com/earendil-works/pi) TUI on its durable SQLite session backend. It packages the application as one standalone executable and follows Pi's release number.
 
 The name comes from holiday cheer: eggnog on the table, hot chocolate nearby and things ready for dipping. The original durable-TUI fork and much of its session work were created by [@fan56](https://github.com/fan56). This repository preserves that work, adds a shorter name, and fixes the AOT build: it embeds QuickJS, Photon, workers and native helpers, audits the bundle for external imports, and verifies codemode in an isolated executable before release.
 
@@ -35,6 +35,8 @@ The executable contains the Bun runtime, QuickJS and Photon WASM, workers, the n
 
 Sessions are stored under `~/.pi/agent/experimental/dip-sessions/`. Authentication and other `pi` settings remain under `~/.pi/agent/`.
 
+Pi 1.11.0 adds [decision and image models](https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/docs/models.md#declare-decision-and-image-models) to `models.json`. Set `type` to `classifier` or `image` on the model entry; use `classifierModelOverrides` and `imageModelOverrides` to change built-in entries. In the TUI, `/settings` → **Show link URLs** displays the destinations of Markdown links next to their labels.
+
 ## Build
 
 Bun 1.5.0 is required.
@@ -48,7 +50,7 @@ make binary
 
 Build output goes to a project-scoped temporary directory selected by `WORKSPACE_TMP_BASE`, CI temporary-directory variables, or `/workspace/tmp` locally.
 
-The build script bundles 2,447 inputs, verifies that the AOT graph has no external imports, and embeds the required WASM, worker, asset and native files. An isolated smoke test starts codemode and executes a QuickJS expression.
+The build script verifies that the AOT bundle has no external imports and embeds the required WASM, workers, assets and native files. An isolated smoke test starts codemode and executes a QuickJS expression.
 
 ## Upstream
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.0
+
+- Updated to [Earendil Pi 1.11.0](https://github.com/earendil-works/pi/releases/tag/v1.11.0) and aligned dip's version with Pi's. The standalone Bun executable retains dip's durable SQLite sessions, including `--continue` and `--resume`.
+- Added `classifier` and `image` model entries and separate override maps in `models.json`. The bundled catalog includes Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium.
+- The TUI renders long transcripts more efficiently, inserts plain paths from `@` completion and opens existing local files from Markdown links. Enable **Show link URLs** in `/settings` to see link destinations.
+- Durable file tools preserve leading `@` and Unicode spaces. Session switches retire the previous model runtime, and shutdown waits for its pending credential writes.
+
+The original durable-TUI work was created by [@fan56](https://github.com/fan56).
+
 ## 0.1.2 — 2026-12-19
 
 ### Fixed

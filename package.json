@@ -2,7 +2,7 @@
 	"name": "dip",
 	"private": true,
 	"type": "module",
-	"version": "0.1.2",
+	"version": "1.11.0",
 	"packageManager": "bun@1.5.0",
 	"workspaces": [
 		"packages/telemetry",
@@ -26,7 +26,8 @@
 		"typecheck": "bun check --no-script --no-follow-imports --project tsconfig.json packages/coding-agent/src/config.ts packages/coding-agent/src/utils/image-resize.ts packages/coding-agent/src/experimental/durable-tui/main.ts packages/coding-agent/src/experimental/durable-tui/bun-entry.ts packages/coding-agent/src/experimental/durable-tui/update-check.ts packages/coding-agent/src/core/package-manager.ts packages/coding-agent/src/package-manager-cli.ts packages/coding-agent/src/experimental/durable-tui/extension-picker.ts packages/coding-agent/src/modes/rpc/rpc-client.ts packages/coding-agent/src/bun/runtime-setup.ts packages/coding-agent/src/bun/quickjs-wasm.d.ts packages/coding-agent/src/utils/photon.ts packages/coding-agent/src/experimental/durable-tui/main.ts packages/tui/src/native-module-path.ts scripts/audit-aot-bundle.ts scripts/audit-rename.ts",
 		"audit:rename": "bun scripts/audit-rename.ts",
 		"check": "bun run audit:rename && bun run format:check && bun run lint && bun run typecheck",
-		"test": "bun test --max-concurrency=1 packages/coding-agent/test/durable-tui-*.test.ts"
+		"test": "bun test --max-concurrency=1 packages/coding-agent/test/durable-tui-*.test.ts && bun run test:upstream-compat",
+		"test:upstream-compat": "bun test --max-concurrency=1 packages/durable/test/tools-path-utils.test.ts packages/tui/test/autocomplete.test.ts packages/tui/test/markdown.test.ts packages/tui/test/tui-render.test.ts packages/coding-agent/test/model-catalog-protocol.test.ts packages/coding-agent/test/model-runtime-classifiers.test.ts packages/coding-agent/test/model-runtime-images.test.ts packages/coding-agent/test/model-runtime-credential-sync.test.ts"
 	},
 	"devDependencies": {
 		"@types/bun": "1.5.0",
