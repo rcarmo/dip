@@ -40,7 +40,7 @@ Existing `durable-tui-sessions` and the extension manifest are migrated or read 
 
 ## Known differences
 
-The [TUI feature parity map](../../../../../docs/tui-parity.md) compares dip with Pi 1.11.0, including CLI switches and slash commands.
+The [TUI feature parity map](../../../../../docs/tui-parity.md) compares dip with Pi 1.12.0, including CLI switches and slash commands.
 
 - Durable sessions use a SQLite root conversation rather than stable Pi JSONL history.
 - Forks create a new durable session and do not modify the parent session.

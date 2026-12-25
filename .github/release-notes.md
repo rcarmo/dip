@@ -1,9 +1,10 @@
-dip 1.11.0 updates the standalone build to [Earendil Pi 1.11.0](https://github.com/earendil-works/pi/releases/tag/v1.11.0) and adopts its release number. Existing durable SQLite sessions stay in place; use `--continue` or `--resume` to reopen them.
+dip 1.12.0 ships [Earendil Pi 1.12.0](https://github.com/earendil-works/pi/releases/tag/v1.12.0) as a standalone Bun executable. Existing durable SQLite sessions stay in place; use `--continue` or `--resume` to reopen them.
 
-- Declare [decision and image models](https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/docs/models.md#declare-decision-and-image-models) in `models.json`, or override built-in entries separately. The catalog includes Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium.
-- Long transcripts render more efficiently. `@` completion inserts plain paths, file tools preserve leading `@` and Unicode spaces, and Markdown links can open local files. Enable **Show link URLs** in `/settings` to see link destinations.
-- Session switches retire the previous model runtime, and shutdown waits for any credential writes it already started.
+- Updated `semver` to 7.8.6 to fix a [version-range parsing denial of service](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+- Shell timeouts now report the shell's exit code and run time if it exited before the deadline while a background process kept its output open.
+- Code mode can read up to 1 MiB of shell output by default. The model still sees the same capped output tail.
+- Durable compaction leaves the summary's output budget to the provider, avoiding the previous cap that could cut off summaries at high thinking levels.
 
-Unpack the archive for your platform and run `dip-1.11.0-<platform>`. The standalone executable requires no separate Bun, Node.js or `node_modules` installation. See the [Pi TUI feature parity map](https://github.com/rcarmo/dip/blob/v1.11.0/docs/tui-parity.md) for CLI and slash-command differences.
+Unpack the Linux x64 or arm64 archive and run `./dip-1.12.0-<platform>`. See the [TUI feature parity map](https://github.com/rcarmo/dip/blob/v1.12.0/docs/tui-parity.md) for CLI and slash-command differences.
 
 The durable-TUI work was started by [@fan56](https://github.com/fan56). The core TUI, providers, MCP support and durable runtime come from [earendil-works/pi](https://github.com/earendil-works/pi).

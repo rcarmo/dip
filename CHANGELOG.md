@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.0
+
+- Updated the Bun workspace packages to [Earendil Pi 1.12.0](https://github.com/earendil-works/pi/releases/tag/v1.12.0). Existing durable SQLite sessions remain available through `--continue` and `--resume`.
+- Updated `semver` to 7.8.6 to fix [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+- Shell timeouts distinguish a shell that exited from one that ran until the deadline. Code mode receives more shell output without increasing the model's output limit.
+- Removed the fixed output cap on durable compaction summaries. The provider budgets the summary as it does for a turn.
+
 ## 1.11.0
 
 - Updated to [Earendil Pi 1.11.0](https://github.com/earendil-works/pi/releases/tag/v1.11.0) and aligned dip's version with Pi's. The standalone Bun executable retains dip's durable SQLite sessions, including `--continue` and `--resume`.

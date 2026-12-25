@@ -35,7 +35,7 @@ The executable contains the Bun runtime, QuickJS and Photon WASM, workers, the n
 
 Sessions are stored under `~/.pi/agent/experimental/dip-sessions/`. Authentication and other `pi` settings remain under `~/.pi/agent/`.
 
-Pi 1.11.0 adds [decision and image models](https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/docs/models.md#declare-decision-and-image-models) to `models.json`. Set `type` to `classifier` or `image` on the model entry; use `classifierModelOverrides` and `imageModelOverrides` to change built-in entries. In the TUI, `/settings` → **Show link URLs** displays the destinations of Markdown links next to their labels.
+Use [decision and image models](https://github.com/earendil-works/pi/blob/v1.12.0/packages/coding-agent/docs/models.md#declare-decision-and-image-models) in `models.json`. Set `type` to `classifier` or `image` on the model entry; use `classifierModelOverrides` and `imageModelOverrides` to change built-in entries. In the TUI, `/settings` → **Show link URLs** displays the destinations of Markdown links next to their labels.
 
 ## Build
 

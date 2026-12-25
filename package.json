@@ -2,7 +2,7 @@
 	"name": "dip",
 	"private": true,
 	"type": "module",
-	"version": "1.11.0",
+	"version": "1.12.0",
 	"packageManager": "bun@1.5.0",
 	"workspaces": [
 		"packages/telemetry",
@@ -27,7 +27,7 @@
 		"audit:rename": "bun scripts/audit-rename.ts",
 		"check": "bun run audit:rename && bun run format:check && bun run lint && bun run typecheck",
 		"test": "bun test --max-concurrency=1 packages/coding-agent/test/durable-tui-*.test.ts && bun run test:upstream-compat",
-		"test:upstream-compat": "bun test --max-concurrency=1 packages/durable/test/tools-path-utils.test.ts packages/tui/test/autocomplete.test.ts packages/tui/test/markdown.test.ts packages/tui/test/tui-render.test.ts packages/coding-agent/test/model-catalog-protocol.test.ts packages/coding-agent/test/model-runtime-classifiers.test.ts packages/coding-agent/test/model-runtime-images.test.ts packages/coding-agent/test/model-runtime-credential-sync.test.ts"
+		"test:upstream-compat": "bun test --max-concurrency=1 packages/durable/test/tools-path-utils.test.ts packages/durable/test/tools.test.ts packages/durable/test/harness-callers.test.ts packages/durable/test/harness-compaction.test.ts packages/durable/test/harness-structured-output.test.ts packages/tui/test/autocomplete.test.ts packages/tui/test/markdown.test.ts packages/tui/test/tui-render.test.ts packages/coding-agent/test/model-catalog-protocol.test.ts packages/coding-agent/test/model-runtime-classifiers.test.ts packages/coding-agent/test/model-runtime-images.test.ts packages/coding-agent/test/model-runtime-credential-sync.test.ts"
 	},
 	"devDependencies": {
 		"@types/bun": "1.5.0",
